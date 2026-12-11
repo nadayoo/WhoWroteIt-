@@ -1,153 +1,187 @@
-# WhoWroteIt?: Detecting and Explaining LLM-Written Code with Evidence-Grounded Reasoning
+# WhoWroteIt?
 
-Data-mining course project (CSE-476, Faculty of Engineering, Alexandria University).
-Team: Nada Wael (8837), Nour Ahmed (8822), Yassin Ashraf (8870).
+**Detecting and explaining LLM-written code with evidence-grounded reasoning**
 
-WhoWroteIt? takes a Python file and answers two questions:
+Data Mining CSE-476 · Computer and Communications Department, Faculty of Engineering, Alexandria University
+Nada Wael (8837) · Nour Helal (8822) · Yassin Ashraf (8870)
 
-1. **Does it look human-written or LLM-written?** A classifier trained on labelled human and AI code, using style and syntax-tree (AST) features.
-2. **Why?** A retrieval-augmented (RAG) explainer that gathers the strongest evidence, finds similar human and AI solutions to the same problem, and writes a short explanation that may only use that evidence.
+🔗 **Live app:** `[ADD THE DEPLOYED LINK]`
 
-> **Responsible use.** The verdict is an estimate, not proof of authorship. On the test set the detector misses about 4 in 10 AI files, and about 3 in 10 of its "AI" verdicts are false alarms. Do not use it to accuse anyone.
+---
 
-## Status
+## What it does
 
-| Phase | What | State |
-|---|---|---|
-| 1 | Data cleaning, normalization, deduplication, merge, split by problem ID | Done |
-| 2 | Features (91 numbers) and a short human-vs-AI analysis | Done |
-| 3 | Detector training, tuning, evaluation, saved model | Done |
-| 4+5 | Evidence builder, calibrated confidence, retrieval, evidence-only explanation, evaluation | In progress |
-| 6 | Demo interface and final report | Planned |
+Paste a Python file and WhoWroteIt? tells you whether its style is **consistent with** human-written or
+AI-generated code. It also shows how sure it is, the evidence behind the result, and the most similar human
+and AI solutions to the same problem. A language model then writes a short explanation, and it may only use
+that evidence: every claim cites an evidence ID (F1, H2, C1, ...). The explanation is checked automatically,
+and if the check fails, a fixed template replaces it.
 
-## How it works
+> **A result is never proof of authorship.** On the test set the detector misses about 4 in 10 AI files, and
+> about 3 in 10 of its "AI" verdicts are false alarms. The interface shows this on every result.
+
+**Inference flow for one file**
 
 ```
-Input code -> validate -> normalize -> features -> detector score (verdict)
-           -> evidence (top features, n-grams, caveats, confidence)
-           -> retrieval (problem + nearest human and AI solutions)
-           -> evidence-only LLM explanation -> automatic checks (fallback template if they fail)
-           -> verdict, confidence, evidence, retrieved examples, explanation
+code → validate (size, language) → normalize → 91 style + AST features → XGBoost detector
+     → calibrated confidence band → retrieve 3 human + 3 AI examples + problem statement
+     → evidence-only LLM explanation → automatic checks (fallback template if they fail) → interface
 ```
 
-Rules that keep the results honest:
-- **Split by problem ID**, assigned once, so no problem appears in two splits (0 shared problem IDs and 0 shared code hashes).
-- **Everything is fitted on train only.** Hyper-parameters and decision thresholds are chosen on validation. Test is scored once.
-- **Retrieval has two modes.** Strict mode (train-only corpus) is used for anything that touches a detection number. Deploy-like mode (all splits, leave-one-out) is used for explanation quality; the query and its near-duplicates are always excluded.
-- **Explanations are evidence-only.** Every claim must cite an evidence ID, and the verdict and confidence cannot be changed by the LLM.
-- Seed 42 everywhere, LLM temperature 0, every LLM call logged and cached.
+## Results at a glance (test set, 1,009 files, split by problem)
 
-## Data
-
-| Source | Role |
+| Part | Result |
 |---|---|
-| AIGCodeSet (human code plus code from Codestral, CodeLlama and Gemini; scenarios: `from_scratch`, `fix_runtime_error`, `fix_wrong_answer`) | Labelled core for the detector and RAG |
-| Project CodeNet, Python800 subset (800 problems) | Extra human code and problem statements |
+| Detector (`feat_xgb`) | accuracy 0.78 · AUC 0.80 · F1 0.66 · AI precision ≈ 0.70 · AI recall ≈ 0.61 |
+| Always-"human" baseline | accuracy 0.67 · F1 0 · AUC 0.50 |
+| Calibration | expected calibration error 0.108 → 0.048 · Brier 0.169 → 0.155 |
+| Confidence bands (accuracy) | low 0.73 · medium 0.86 · high 0.90 · inconclusive 0.55 |
+| Problem finder (code-neighbour vote) | hit@1 0.54 · hit@5 0.74 |
+| Retrieval alone as a detector | AUC ≈ 0.61 (vs 0.80 for the detector) |
+| Leakage checks | 0 shared problem IDs · 0 shared code hashes across splits |
+| Weak spots (AI recall) | Gemini ≈ 0.40 · AI "fix" scenarios ≈ 0.4 vs ≈ 0.94 from scratch |
 
-Key numbers from Phase 1:
-- AIGCodeSet: 7,583 raw rows -> 7,424 after cleaning -> **6,684** detector rows after Python 3, length and near-duplicate filters.
-- Split: **4,670 train / 1,005 validation / 1,009 test** (about 70/15/15). Train has 3,108 human and 1,562 AI; class imbalance is handled with class weights.
-- CodeNet extra human code: 23,993 rows (19,998 `train_extra`, 3,995 `rag_only`), not part of the detector rows. 800 problem statements in `problems.parquet`.
-- AIGCodeSet and CodeNet overlap, so overlapping submissions were removed by ID and by code hash.
+The full tables are in `results/final/` (detector), `results/phase45/` (confidence, retrieval, explanation)
+and `results/phase6/` (pipeline, interface, deployment).
 
-## Features
+---
 
-`extract_features()` in `src/features.py` returns **91 numbers** (35 stylometric, 56 AST) for any code string, so the demo computes exactly what training used. `data/feature_dictionary.csv` gives a plain-language meaning for each one.
+## Quick start (run the app locally)
 
-- Stylometric: line lengths, blank lines, comments, indentation, spacing around operators and commas, identifier naming, habits such as main guards and f-strings.
-- AST: node counts and shares of 45 node types, depth, nesting, cyclomatic complexity, function and class statistics, docstrings, type hints.
-- `trailing_ws_line_ratio` may reflect how the datasets were produced rather than authorship, so it is **excluded from the main models** (90 features used; one ablation includes it).
-- About 4% of files do not parse; their AST features are missing and the models handle that explicitly.
-
-## Detector results (test set)
-
-| Model | Accuracy | F1 | AUC |
-|---|---|---|---|
-| Always "human" (reference) | 0.665 | 0.000 | 0.500 |
-| Length only | 0.464 | 0.528 | 0.646 |
-| TF-IDF n-grams (LR / SVM) | 0.634 / 0.671 | 0.551 / 0.553 | 0.725 / 0.728 |
-| Features + Random Forest | 0.778 | 0.667 | 0.803 |
-| **Features + XGBoost (saved detector, `feat_xgb`)** | **0.784** | **0.655** | **0.802** |
-| N-grams + features | 0.765 | 0.661 | 0.802 |
-| Embeddings + LR | 0.736 | 0.648 | 0.811 |
-
-`feat_xgb` was chosen on validation (mean of F1 and AUC); on test it reaches precision about 0.70 and AI recall about 0.61. The feature models and the n-gram models are close, so small gaps are within noise on a single fixed split.
-
-**Known weak spots (AI recall on test, `feat_xgb`):** Gemini about 0.40 (CodeLlama 0.79, Codestral 0.70); `fix_runtime_error` and `fix_wrong_answer` about 0.40 against about 0.94 for `from_scratch`. Operator and comma spacing carry much of the signal, and an AI file with human-style spacing is often missed.
-
-## Repository layout
-
-```
-data/
-  processed_aig/            train / val / test parquet (Phase 1)       [not in git if large]
-  features/                 features_{train,val,test}.parquet           (Phase 2)
-  rag_aig/                  chunks, embeddings, FAISS index, config     (shared drive, see below)
-  feature_dictionary.csv    plain-language meaning of each of the 91 features
-src/
-  wwi_normalize.py          shared normalization (code_raw -> code_norm)
-  features.py               extract_features(), n-gram helpers
-  wwi_models.py             model pipelines and model zoo
-  train_models.py           trains and tunes all models, writes predictions and models
-  predict.py                load_and_predict(code) -> P(AI)
-  evaluate.py               test metrics, per-LLM / per-scenario breakdowns, ROC, leakage checks
-  evidence.py               (Phase 4) build_evidence(code)
-  retrieve.py               (Phase 4) retrieve(code, ...)
-  explain.py                (Phase 4) explain(code, problem_text=None)
-models/                     best.joblib, best_meta.json (+ other saved models)
-prompts/                    versioned explanation prompts
-results/                    predictions, tables, plots, phase3/ and phase45/
-```
-
-Some Phase 4+5 files are still being written; check the folder for the current state.
-
-## Setup
+Needs Python 3.10 or newer.
 
 ```bash
 git clone https://github.com/nadayoo/WhoWroteIt-.git
 cd WhoWroteIt-
-pip install -r requirements.txt
+python -m venv .venv
+# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
+pip install -r src/requirements.txt
 ```
 
-**Files not in git (over 100 MB):** the AIGCodeSet precomputed embeddings (about 265 MB) and the RAG index files live on the shared drive: `<ADD SHARED DRIVE LINK>`. Place them in `data/` as described there.
+**Set the language-model key.** Create a file called `.env` in the repo root. It's already in `.gitignore`,
+so never commit it:
 
-**API key:** the explanation step calls an LLM. Create a `.env` file in the project root with your key (see `.env.example` once added). `.env` is listed in `.gitignore`; never commit a key.
+```
+GEMINI_API_KEY=your-key-from-google-ai-studio
+GEMINI_MODEL=gemini-3.1-flash-lite
+```
 
-## Usage
+**Run:**
 
 ```bash
-# Train, tune on validation, save the best model (takes a few minutes; --quick for a smoke test)
-python src/train_models.py
-python src/train_models.py --only feat_xgb,feat_rf
-
-# Predict P(AI) for one file
-python src/predict.py < my_code.py
-
-# Check that the saved model reloads and reproduces the saved validation predictions
-python src/predict.py --check
+streamlit run app.py
 ```
 
-In Python:
+The app opens at http://localhost:8501. The first start takes longer because it loads the detector and the
+search index, and downloads the `all-MiniLM-L6-v2` embedding model once.
 
-```python
-import sys; sys.path.insert(0, "src")
-from predict import load_and_predict
-p, label = load_and_predict(code, return_label=True)   # P(AI), and 0/1 using the validation threshold
+Without a key, or without network, the app still works: the verdict, confidence and evidence are unchanged,
+and the explanation comes from the fallback template with a visible notice. To rehearse the demo fully
+offline, set `WWI_OFFLINE=1`. The 8 example files then show their stored results.
+
+### Environment variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `GEMINI_API_KEY` | none | Key for the explanation model (in `.env` locally, in the host's secret settings when deployed) |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Model name. We used `gemini-3.1-flash-lite` |
+| `GEMINI_TIMEOUT`, `GEMINI_TRIES`, `GEMINI_RPM` | 180 s, 5, 10 | Time limit, retries and rate limit for the LLM call |
+| `WWI_DEPLOY` | unset | Set to `1` on the host so that prompts (which contain user code) are not logged |
+| `WWI_RAG_DIR` | `data/rag_final` (set by the app) | Which retrieval index to use |
+| `WWI_OFFLINE` | unset | `1` = demo mode with stored results only |
+
+---
+
+## Deployment
+
+`[YASSIN: fill in this section]`
+
+- **Host:** `[Streamlit Community Cloud / Hugging Face Spaces]`, plan `[free]`. Limits checked: `[memory, disk, sleep time]`
+- **Setup files:** `deploy/` (`[pinned requirements, startup script, config]`)
+- **Secrets:** `GEMINI_API_KEY` and `WWI_DEPLOY=1` are set in the host's secret settings, not in the repo.
+  The full git history was scanned for keys before the release tag.
+- **Large files:** all model and index files are under 100 MB and are in git. `[If any file is on the shared drive, name it and the script that fetches it.]`
+- **Cold start:** `[x] s` · **one analysis:** `[x] s` (measured from another device and network)
+
+## Privacy
+
+Submitted code is not saved. Each analysis adds one line to `logs/pipeline_log.jsonl` with the SHA-256 hash of
+the code, the status and the timings. The code itself is saved (to `logs/shared/`) only if the user ticks the
+"share this file" box. Both paths are git-ignored.
+
+---
+
+## Repository layout
+
+```
+app.py                      Streamlit interface (Phase 6). Calls only pipeline.analyze()
+assets/limits.md            text of the limits panel shown on every result
+src/
+  pipeline.py               analyze(code, problem_text=None, share=False): the single entry point, never raises
+  validate.py               validate_input(): size, encoding and language checks, warnings
+  explain.py                explain(): evidence → prompt → Gemini → automatic checks → fallback template
+  evidence.py               build_evidence(): verdict, calibrated band, top-5 features (XGBoost SHAP contributions), n-grams, caveats
+  confidence.py             calibration (fitted on validation), bands and inconclusive zone
+  retrieve.py               retrieve(): nearest human and AI examples + problem finder (FAISS, MiniLM)
+  predict.py                load_and_predict(code) → P(AI)
+  features.py               extract_features(): 35 stylometric + 56 AST features
+  wwi_normalize.py          shared code normalization
+  build_dataset.py          Phase 1 merge, dedup and split by problem_id
+  train_models.py           Phase 3 training and tuning (validation only)
+  build_rag.py, rag_prep.py retrieval corpus and indexes
+  eval_retrieval.py, run_eval.py, analyze_ratings.py   Phase 5 evaluation
+  phase6_checks.py          Phase 6 checks: final-corpus audit, same-file check, timing, LLM-off test
+  make_demo_examples.py     builds data/demo/examples.json
+prompts/explain_v1.txt      the evidence-only prompt
+models/                     best.joblib (feat_xgb) + best_meta.json, calibration, confidence cut-offs, other models
+data/
+  raw/                      AIGCodeSet CSVs
+  interim/                  cleaned AIGCodeSet, CodeNet subset, problems table
+  processed_aig/            train / val / test split (by problem_id)
+  features_aig/             feature files and n-gram matrices
+  feature_dictionary.csv    plain-English meaning of all 91 features
+  rag_aig/v2/               Phase 5 indexes (strict = train only, deploy = all splits)
+  rag_final/                final all-splits index used by the app (built after evaluation)
+  demo/examples.json        8 test files for the "try an example" list, with stored results
+notebooks/                  data audits, CodeNet subsetting, evaluation notebooks
+tests/test_pipeline.py      edge-case suite for validation and the pipeline
+results/                    every table and plot, by phase (final/, phase3/, phase45/, phase6/)
 ```
 
-## Reports
+## Reproducing the results
 
-1. Phase 1: Data preprocessing
-2. Phase 2+3: Features, model training and evaluation
-3. Phase 4+5: Evidence-grounded explanation (RAG) and evaluation
-4. Phase 6: Demo and final report
+Run all of these from the repo root. Phase 5 results are frozen (`results/phase6/phase45_freeze.sha256`).
+The final index is for the demo only and is never used to recompute an evaluation number.
+
+```bash
+python src/build_dataset.py               # Phase 1: merge, deduplicate, split by problem_id
+python src/train_models.py                # Phase 3: train + tune on validation, save models/best.joblib
+python src/predict.py --check             # reload the saved detector in a fresh session
+python src/build_rag.py                   # Phase 4: audit + build strict and deploy indexes
+python src/eval_retrieval.py --rebuild    # Phase 5: retrieval tests, problem finder, leakage re-check
+python src/run_eval.py                    # Phase 5: explanation runs on the 120-sample evaluation set
+pytest tests/test_pipeline.py -v          # Phase 6: edge cases (add -k validate for the fast subset)
+python src/phase6_checks.py verify-freeze # Phase 6: check that the Phase 5 results are unchanged
+python src/phase6_checks.py audit         # final-corpus audit (also: samecheck, timing, llmoff)
+python src/make_demo_examples.py          # rebuild the example list for the interface
+```
 
 ## Limitations
 
-- Python only, and only three LLMs (Codestral, CodeLlama, Gemini); results may not carry over to other models or languages.
-- One fixed split and no repeated runs, so differences of a point or two between models are noise.
-- The detector is moderate (AUC about 0.80). It is weakest on Gemini and on code the AI was asked to fix.
-- Style features are one-directional evidence: for example, low operator spacing points toward human, but fully consistent spacing does not prove AI.
+- **Python only**, and only competitive-programming solutions (AtCoder-style problems from Project CodeNet).
+- **Three AI models only:** Codestral, CodeLlama and Gemini Flash 1.5. Code from other tools may be judged less reliably.
+- **It misses AI code**, especially Gemini and code where an AI fixed an existing program.
+- **Formatting carries most of the signal.** Consistent spaces around operators and after commas point toward
+  AI, but many people write that way too.
+- **About 4% of files don't parse** as Python 3. They are still analyzed, but without syntax-tree features.
+- **Faithful is not correct.** The explanation is checked against the evidence, but if the detector is wrong,
+  a faithful explanation of a wrong verdict is still wrong.
+- One split, one LLM and one prompt version; 120 evaluated and 30 hand-rated explanations, rated by the authors.
 
-## Data and licences
+## Data and references
 
-The datasets (AIGCodeSet and IBM Project CodeNet) keep their own licences; check them before redistributing any data. Only small files are kept in this repository.
+- **AIGCodeSet**: human and AI-generated Python code (Codestral, CodeLlama, Gemini Flash 1.5) with problem IDs and generation scenarios.
+- **Project CodeNet** (IBM), Python800 benchmark: extra human code and problem statements.
+- Tools: scikit-learn, XGBoost, sentence-transformers (`all-MiniLM-L6-v2`), FAISS, Google Gemini API, Streamlit.
+
+Reports 1 to 4 (Phases 1 to 6) describe each step in detail.

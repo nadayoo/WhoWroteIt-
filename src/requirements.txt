@@ -13,3 +13,5 @@ beautifulsoup4
 lxml
 pytest
 streamlit>=1.36
+python-dotenv
+google-genai
