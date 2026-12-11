@@ -109,7 +109,7 @@ def _load_explain():
     _patch(ev, "build_evidence", "evidence")
     _patch(rt, "retrieve", "retrieval")
     _patch(m, "cached_call", "llm_call")
-    rt.get_store()                                # loads data/rag_final + the embedder once
+    rt.get_store().embed("x = 1")                 # loads data/rag_final + the embedder once (warm-up)
     log.info("instrumented: %s", INSTRUMENTED)
     _explain_mod = m
     return m

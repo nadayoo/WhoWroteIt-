@@ -1,0 +1,291 @@
+{
+  "status": "ok",
+  "message": null,
+  "hint": null,
+  "reason": null,
+  "warnings": [
+    "LLM not reachable (RuntimeError)",
+    "fallback template used",
+    "The written explanation uses the fallback template because the language model could not be reached. The verdict, confidence and evidence are not affected."
+  ],
+  "validation": {
+    "ok": true,
+    "warnings": [],
+    "reason": null,
+    "message": null,
+    "hint": null,
+    "parses": true,
+    "language_guess": "Python"
+  },
+  "used_fallback": true,
+  "timings": {
+    "validation": 0.0003,
+    "features": 0.0022,
+    "detector": 0.0009,
+    "evidence_items": 0.0019,
+    "retrieval": 0.0189,
+    "llm_call": 0.0005,
+    "llm_and_checks": 0.0011,
+    "total": 0.0253
+  },
+  "verdict": "ai",
+  "confidence": "medium",
+  "evidence": {
+    "detector": {
+      "p_ai": 0.878,
+      "threshold": 0.45,
+      "verdict": "ai",
+      "confidence": "medium",
+      "model": "feat_xgb"
+    },
+    "features": [
+      {
+        "id": "F1",
+        "name": "op_spaced_ratio",
+        "value": 1,
+        "human_mean": 0.624,
+        "ai_mean": 0.86,
+        "points_toward": "AI",
+        "meaning": "share of operators written with a space on both sides (a + b, not a+b); missing if the code has no operators"
+      },
+      {
+        "id": "F2",
+        "name": "avg_args_per_function",
+        "value": 5,
+        "human_mean": 0.288,
+        "ai_mean": 0.527,
+        "points_toward": "AI",
+        "meaning": "average number of arguments per function (0 if no functions)"
+      },
+      {
+        "id": "F3",
+        "name": "comma_space_ratio",
+        "value": 1,
+        "human_mean": 0.613,
+        "ai_mean": 0.875,
+        "points_toward": "AI",
+        "meaning": "share of commas followed by a space (a, b rather than a,b); missing if the code has no commas"
+      },
+      {
+        "id": "F4",
+        "name": "ast_frac_Return",
+        "value": 0.057,
+        "human_mean": 0.002,
+        "ai_mean": 0.005,
+        "points_toward": "AI",
+        "meaning": "share of all syntax-tree nodes that are return statements"
+      },
+      {
+        "id": "F5",
+        "name": "ast_frac_FunctionDef",
+        "value": 0.029,
+        "human_mean": 0.002,
+        "ai_mean": 0.004,
+        "points_toward": "AI",
+        "meaning": "share of all syntax-tree nodes that are function definitions"
+      }
+    ],
+    "ngrams": [
+      {
+        "id": "N1",
+        "ngram": "return",
+        "points_toward": "AI"
+      },
+      {
+        "id": "N2",
+        "ngram": "<INDENT> return ID",
+        "points_toward": "human"
+      },
+      {
+        "id": "N3",
+        "ngram": "return ID",
+        "points_toward": "AI"
+      }
+    ],
+    "caveats": [
+      {
+        "id": "C1",
+        "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship."
+      },
+      {
+        "id": "C2",
+        "text": "Consistent operator or comma spacing does not prove AI authorship; many human authors also space consistently."
+      }
+    ],
+    "retrieved": {
+      "human": [
+        {
+          "id": "H1",
+          "similarity": 0.6234,
+          "same_problem": true,
+          "llm_name": "human",
+          "scenario": "human",
+          "code": "S,T = input().split()\nA,B = map(int,input().split())\nu = input()\nif S == u:\n    print(A-1, B)\nelif T == u:\n    print(A, B-1)"
+        },
+        {
+          "id": "H2",
+          "similarity": 0.5972,
+          "same_problem": true,
+          "llm_name": "human",
+          "scenario": "human",
+          "code": "S,T = map(str,input().split())\nA,B = map(int,input().split())\nU = str(input())\nif S == U:\n    print(A-1,B)\nelse:\n    print(A,B-1)"
+        },
+        {
+          "id": "H3",
+          "similarity": 0.5789,
+          "same_problem": true,
+          "llm_name": "human",
+          "scenario": "human",
+          "code": "s,t = map(str,input().split())\na,b = map(int,input().split())\nu = str(input())\nif(u==s):\n    a-=1\nelse:\n    b-=1\nprint(a,b)"
+        }
+      ],
+      "ai": [
+        {
+          "id": "A1",
+          "similarity": 0.6125,
+          "same_problem": true,
+          "llm_name": "codestral",
+          "scenario": "fix_runtime_error",
+          "code": "s, t = input().split()\na, b = map(int, input().split())\nu = input()\n\nif u == s:\n    print(a - 1, b)\nelif u == t:\n    print(a, b - 1)"
+        },
+        {
+          "id": "A2",
+          "similarity": 0.6011,
+          "same_problem": true,
+          "llm_name": "gemini",
+          "scenario": "from_scratch",
+          "code": "S, T = input().split()\nA, B = map(int, input().split())\nU = input()\n\nif S == U:\n  A -= 1\nelif T == U:\n  B -= 1\n\nprint(A, B)"
+        },
+        {
+          "id": "A3",
+          "similarity": 0.5968,
+          "same_problem": true,
+          "llm_name": "gemini",
+          "scenario": "fix_runtime_error",
+          "code": "s, t = input().split()\na, b = map(int, input().split())\nu = input()\n\nif s == u:\n    print(a - 1, b)\nelse:\n    print(a, b - 1)"
+        }
+      ]
+    },
+    "problem": {
+      "id": "P",
+      "problem_id": "p02777",
+      "title": "AtCoder Beginner Contest 154 - Remaining Balls",
+      "excerpt": "Score :\n100\npoints\nProblem Statement\nWe have\nA\nballs with the string\nS\nwritten on each of them and\nB\nballs with the string\nT\nwritten on each of them.\nFrom these balls, Takahashi chooses one with the string\nU\nwritten on it and throws it away.\nFind the number of balls with the string\nS\nand balls with ",
+      "source": "inferred"
+    },
+    "submitted": {
+      "id": "S",
+      "code": "  def solve(S, T, A, B, U):\n    if U == S:\n        return A - 1, B\n    else:\n        return A, B - 1"
+    }
+  },
+  "retrieved": {
+    "human": [
+      {
+        "id": "H1",
+        "similarity": 0.6234,
+        "same_problem": true,
+        "llm_name": "human",
+        "scenario": "human",
+        "code": "S,T = input().split()\nA,B = map(int,input().split())\nu = input()\nif S == u:\n    print(A-1, B)\nelif T == u:\n    print(A, B-1)"
+      },
+      {
+        "id": "H2",
+        "similarity": 0.5972,
+        "same_problem": true,
+        "llm_name": "human",
+        "scenario": "human",
+        "code": "S,T = map(str,input().split())\nA,B = map(int,input().split())\nU = str(input())\nif S == U:\n    print(A-1,B)\nelse:\n    print(A,B-1)"
+      },
+      {
+        "id": "H3",
+        "similarity": 0.5789,
+        "same_problem": true,
+        "llm_name": "human",
+        "scenario": "human",
+        "code": "s,t = map(str,input().split())\na,b = map(int,input().split())\nu = str(input())\nif(u==s):\n    a-=1\nelse:\n    b-=1\nprint(a,b)"
+      }
+    ],
+    "ai": [
+      {
+        "id": "A1",
+        "similarity": 0.6125,
+        "same_problem": true,
+        "llm_name": "codestral",
+        "scenario": "fix_runtime_error",
+        "code": "s, t = input().split()\na, b = map(int, input().split())\nu = input()\n\nif u == s:\n    print(a - 1, b)\nelif u == t:\n    print(a, b - 1)"
+      },
+      {
+        "id": "A2",
+        "similarity": 0.6011,
+        "same_problem": true,
+        "llm_name": "gemini",
+        "scenario": "from_scratch",
+        "code": "S, T = input().split()\nA, B = map(int, input().split())\nU = input()\n\nif S == U:\n  A -= 1\nelif T == U:\n  B -= 1\n\nprint(A, B)"
+      },
+      {
+        "id": "A3",
+        "similarity": 0.5968,
+        "same_problem": true,
+        "llm_name": "gemini",
+        "scenario": "fix_runtime_error",
+        "code": "s, t = input().split()\na, b = map(int, input().split())\nu = input()\n\nif s == u:\n    print(a - 1, b)\nelse:\n    print(a, b - 1)"
+      }
+    ]
+  },
+  "explanation": {
+    "verdict": "ai",
+    "confidence": "medium",
+    "summary": "The detector's verdict is ai with medium confidence (P(AI) = 0.878).",
+    "summary_cites": [],
+    "key_points": [
+      {
+        "text": "op_spaced_ratio = 1 (human mean 0.624, AI mean 0.86) is consistent with AI authorship.",
+        "cites": [
+          "F1"
+        ]
+      },
+      {
+        "text": "avg_args_per_function = 5 (human mean 0.288, AI mean 0.527) is consistent with AI authorship.",
+        "cites": [
+          "F2"
+        ]
+      },
+      {
+        "text": "comma_space_ratio = 1 (human mean 0.613, AI mean 0.875) is consistent with AI authorship.",
+        "cites": [
+          "F3"
+        ]
+      }
+    ],
+    "comparison": {
+      "text": "The nearest human example (similarity 0.6234) and the nearest AI example (similarity 0.6125) are shown for comparison.",
+      "cites": [
+        "H1",
+        "A1"
+      ]
+    },
+    "caveats": [
+      {
+        "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship.",
+        "cites": [
+          "C1"
+        ]
+      },
+      {
+        "text": "Consistent operator or comma spacing does not prove AI authorship; many human authors also space consistently.",
+        "cites": [
+          "C2"
+        ]
+      }
+    ]
+  },
+  "source": "fallback",
+  "attempts": [
+    {
+      "attempt": 1,
+      "failures": [
+        "LLM call failed: RuntimeError: GEMINI_API_KEY not found. Put it in .env (GEMINI_API_KEY=...) in the repo root."
+      ]
+    }
+  ]
+}

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import ast
 import re
+import textwrap
 from dataclasses import dataclass, field, asdict
 
 MAX_CHARS = 20_000          # longest dataset file is ~19,800 characters
@@ -176,7 +177,11 @@ def validate_input(code) -> ValidationResult:
         tree = ast.parse(code)
         parses = True
     except (SyntaxError, ValueError, MemoryError, RecursionError):
-        tree, parses = None, False
+        try:                                   # whole file indented (copied from inside a block)
+            tree = ast.parse(textwrap.dedent(code))
+            parses = True
+        except (SyntaxError, ValueError, MemoryError, RecursionError):
+            tree, parses = None, False
 
     lang, other_score, py_score = _guess_language(code)
 

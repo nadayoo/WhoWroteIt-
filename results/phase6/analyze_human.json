@@ -1,0 +1,281 @@
+{
+  "status": "ok",
+  "message": null,
+  "hint": null,
+  "reason": null,
+  "warnings": [
+    "LLM not reachable (RuntimeError)",
+    "fallback template used",
+    "The written explanation uses the fallback template because the language model could not be reached. The verdict, confidence and evidence are not affected."
+  ],
+  "validation": {
+    "ok": true,
+    "warnings": [],
+    "reason": null,
+    "message": null,
+    "hint": null,
+    "parses": true,
+    "language_guess": "Python"
+  },
+  "used_fallback": true,
+  "timings": {
+    "validation": 0.0005,
+    "features": 0.0046,
+    "detector": 0.0024,
+    "evidence_items": 0.0032,
+    "retrieval": 0.0389,
+    "llm_call": 0.5739,
+    "llm_and_checks": 0.5747,
+    "total": 31.7867
+  },
+  "verdict": "human",
+  "confidence": "high",
+  "evidence": {
+    "detector": {
+      "p_ai": 0.103,
+      "threshold": 0.45,
+      "verdict": "human",
+      "confidence": "high",
+      "model": "feat_xgb"
+    },
+    "features": [
+      {
+        "id": "F1",
+        "name": "op_spaced_ratio",
+        "value": 0,
+        "human_mean": 0.624,
+        "ai_mean": 0.86,
+        "points_toward": "human",
+        "meaning": "share of operators written with a space on both sides (a + b, not a+b); missing if the code has no operators"
+      },
+      {
+        "id": "F2",
+        "name": "comma_space_ratio",
+        "value": 0.3,
+        "human_mean": 0.613,
+        "ai_mean": 0.875,
+        "points_toward": "human",
+        "meaning": "share of commas followed by a space (a, b rather than a,b); missing if the code has no commas"
+      },
+      {
+        "id": "F3",
+        "name": "comment_line_ratio",
+        "value": 0.2,
+        "human_mean": 0.028,
+        "ai_mean": 0.044,
+        "points_toward": "human",
+        "meaning": "comment-only lines divided by non-blank lines"
+      },
+      {
+        "id": "F4",
+        "name": "avg_args_per_function",
+        "value": 2,
+        "human_mean": 0.288,
+        "ai_mean": 0.527,
+        "points_toward": "AI",
+        "meaning": "average number of arguments per function (0 if no functions)"
+      },
+      {
+        "id": "F5",
+        "name": "line_len_mean",
+        "value": 15.478,
+        "human_mean": 18.596,
+        "ai_mean": 20.641,
+        "points_toward": "human",
+        "meaning": "average line length in characters"
+      }
+    ],
+    "ngrams": [
+      {
+        "id": "N1",
+        "ngram": "COMMENT <NL> <NL>",
+        "points_toward": "human"
+      },
+      {
+        "id": "N2",
+        "ngram": "return",
+        "points_toward": "AI"
+      },
+      {
+        "id": "N3",
+        "ngram": "COMMENT <NL>",
+        "points_toward": "human"
+      }
+    ],
+    "caveats": [
+      {
+        "id": "C1",
+        "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship."
+      }
+    ],
+    "retrieved": {
+      "human": [
+        {
+          "id": "H1",
+          "similarity": 0.7421,
+          "same_problem": true,
+          "llm_name": "human",
+          "scenario": "human",
+          "code": "n=int(input())\na=list(map(int,input().split()))\nprint(2*n-1)\nif abs(max(a))>=abs(min(a)):\n    b=a.index(max(a))\n    for i in range(n):\n        print(b+1,i+1)\n    for j in range(n-1):\n        print(j+1,j+2)\n    \nelse:\n    b=a.index(min(a))\n    for i in range(n):\n        print(b+1,i+1)\n    for j in range(n-1,0,-1):\n        print(j+1,j)"
+        },
+        {
+          "id": "H2",
+          "similarity": 0.7219,
+          "same_problem": true,
+          "llm_name": "human",
+          "scenario": "human",
+          "code": "N = int(input())\nA = list(map(int, input().split()))\n\nM = max(A)\nm = min(A)\nprint(2*N-2)\n\nif M+m >= 0:\n  a = A.index(M)\n  for i in range(N):\n    if i != a:\n      #A[i] += M\n      print(a+1, i+1)\n  for i in range(N-1):\n    #A[i+1] += A[i]\n    print(i+1, i+2)\nelse:\n  a = A.index(m)\n  for i in range(N):\n    if i != a:\n      print(a+1, i+1)\n  for i in range(N, 1, -1):\n    print(i, i-1)"
+        },
+        {
+          "id": "H3",
+          "similarity": 0.6022,
+          "same_problem": true,
+          "llm_name": "human",
+          "scenario": "human",
+          "code": "def main():\n    n, *a = map(int, open(0).read().split())\n    p, q = min(a), max(a)\n\n    if p == q:\n        print(0)\n        exit()\n\n    x = []\n    f, g = a.index(p) + 1, a.index(q) + 1\n    if abs(p) > abs(q):\n        for i in range(n):\n            if a[i] > 0:\n                x.append((f, i + 1))\n        for i in range(n - 1):\n            x.append((n - i, n - i - 1))\n\n    else:\n        for i in range(n):\n            if a[i] < 0:\n                x.append((g, i + 1))\n        for i in range(n - 1):\n            x.append((i + 1, i + 2))\n\n    print(len(x))"
+        }
+      ],
+      "ai": [
+        {
+          "id": "A1",
+          "similarity": 0.6269,
+          "same_problem": true,
+          "llm_name": "codestral",
+          "scenario": "fix_wrong_answer",
+          "code": "N, *A = map(int, open(0).read().split())\n\nmi = min(A)\n\nans = []\nfor i in range(1, N):\n    ans.append((0, i))\n\nfor i in range(1, N):\n    ans.append((i, i - 1))\n\nfor i in range(1, N):\n    ans.append((i, 0))\n\nprint(len(ans))\nfor x, y in ans:\n    print(x + 1, y + 1)"
+        },
+        {
+          "id": "A2",
+          "similarity": 0.6138,
+          "same_problem": true,
+          "llm_name": "gemini",
+          "scenario": "fix_wrong_answer",
+          "code": "N = int(input())\nA = list(map(int, input().split()))\n\nans = []\nfor i in range(N - 1, 0, -1):\n    if A[i - 1] > A[i]:\n        ans.append((i, i + 1))\n        A[i] += A[i - 1]\nprint(len(ans))\nfor x, y in ans:\n    print(x, y)"
+        },
+        {
+          "id": "A3",
+          "similarity": 0.6137,
+          "same_problem": true,
+          "llm_name": "gemini",
+          "scenario": "fix_runtime_error",
+          "code": "n = int(input())\nm = [int(i) for i in input().split()]\n\nins = []\nl = sorted(m)\nif abs(l[-1]) > abs(l[0]):\n    # Focus on the largest element\n    highest = m.index(l[-1])\n    for i in range(len(m)-1):\n        if m[i] > m[i+1]:\n            m[i+1] += ((abs(m[i+1]-m[i])//abs(l[-1]))+1)\n            ins.extend([str(highest+1)+\" \"+str(i+2)] * ((abs(m[i+1]-m[i])//abs(l[-1]))+1))\nelse:\n    lowest = m.index(l[0])\n    for i in range(len(m)-1,0,-1):\n        if m[i] < m[i-1]:\n            m[i] += ((abs(m[i-1]-m[i])//abs(l[0]))+1)\n            ins.extend([str(lowest+1)+\" \"+str(i)] * ((abs(m[i-1]-m[i])//abs(l[0]))+1))\n\nprint(len(ins))\nfor i in ins:\n    print(i)"
+        }
+      ]
+    },
+    "problem": {
+      "id": "P",
+      "problem_id": "p03496",
+      "title": "AtCoder Beginner Contest 081 - Non-decreasing",
+      "excerpt": "Score :\n600\npoints\nProblem Statement\nSnuke has an integer sequence,\na\n, of length\nN\n. The\ni\n-th element of\na\n(\n1\n-indexed) is\na_{i}\n.\nHe can perform the following operation any number of times:\nOperation: Choose integers\nx\nand\ny\nbetween\n1\nand\nN\n(inclusive), and add\na_x\nto\na_y\n.\nHe would like to perf",
+      "source": "inferred"
+    },
+    "submitted": {
+      "id": "S",
+      "code": "N=int(input())\nA=list(map(int,input().split()))\n\ndef euclid(a,b):\n    #print(a,b)\n    if b==0:\n        return a\n    else:\n        return euclid(b, a%b)\n\nm=1\nfor n in range(N):\n# 2\u91cd\u306efor\u30eb\u30fc\u30d7\uff1f\n# \u6700\u5927\u516c\u7d04\u6570\u306e\u6700\u5927\u3092\u51fa\u529b?\n    if n==N-1:\n        l=euclid(max(A[n],A[0]), min(A[n],A[0]))\n    else:\n        l=euclid(max(A[n],A[n+1]), min(A[n],A[n+1]))\n    if m<l:\n        m=l\n    #print(l)\n\nprint(m)\n"
+    }
+  },
+  "retrieved": {
+    "human": [
+      {
+        "id": "H1",
+        "similarity": 0.7421,
+        "same_problem": true,
+        "llm_name": "human",
+        "scenario": "human",
+        "code": "n=int(input())\na=list(map(int,input().split()))\nprint(2*n-1)\nif abs(max(a))>=abs(min(a)):\n    b=a.index(max(a))\n    for i in range(n):\n        print(b+1,i+1)\n    for j in range(n-1):\n        print(j+1,j+2)\n    \nelse:\n    b=a.index(min(a))\n    for i in range(n):\n        print(b+1,i+1)\n    for j in range(n-1,0,-1):\n        print(j+1,j)"
+      },
+      {
+        "id": "H2",
+        "similarity": 0.7219,
+        "same_problem": true,
+        "llm_name": "human",
+        "scenario": "human",
+        "code": "N = int(input())\nA = list(map(int, input().split()))\n\nM = max(A)\nm = min(A)\nprint(2*N-2)\n\nif M+m >= 0:\n  a = A.index(M)\n  for i in range(N):\n    if i != a:\n      #A[i] += M\n      print(a+1, i+1)\n  for i in range(N-1):\n    #A[i+1] += A[i]\n    print(i+1, i+2)\nelse:\n  a = A.index(m)\n  for i in range(N):\n    if i != a:\n      print(a+1, i+1)\n  for i in range(N, 1, -1):\n    print(i, i-1)"
+      },
+      {
+        "id": "H3",
+        "similarity": 0.6022,
+        "same_problem": true,
+        "llm_name": "human",
+        "scenario": "human",
+        "code": "def main():\n    n, *a = map(int, open(0).read().split())\n    p, q = min(a), max(a)\n\n    if p == q:\n        print(0)\n        exit()\n\n    x = []\n    f, g = a.index(p) + 1, a.index(q) + 1\n    if abs(p) > abs(q):\n        for i in range(n):\n            if a[i] > 0:\n                x.append((f, i + 1))\n        for i in range(n - 1):\n            x.append((n - i, n - i - 1))\n\n    else:\n        for i in range(n):\n            if a[i] < 0:\n                x.append((g, i + 1))\n        for i in range(n - 1):\n            x.append((i + 1, i + 2))\n\n    print(len(x))"
+      }
+    ],
+    "ai": [
+      {
+        "id": "A1",
+        "similarity": 0.6269,
+        "same_problem": true,
+        "llm_name": "codestral",
+        "scenario": "fix_wrong_answer",
+        "code": "N, *A = map(int, open(0).read().split())\n\nmi = min(A)\n\nans = []\nfor i in range(1, N):\n    ans.append((0, i))\n\nfor i in range(1, N):\n    ans.append((i, i - 1))\n\nfor i in range(1, N):\n    ans.append((i, 0))\n\nprint(len(ans))\nfor x, y in ans:\n    print(x + 1, y + 1)"
+      },
+      {
+        "id": "A2",
+        "similarity": 0.6138,
+        "same_problem": true,
+        "llm_name": "gemini",
+        "scenario": "fix_wrong_answer",
+        "code": "N = int(input())\nA = list(map(int, input().split()))\n\nans = []\nfor i in range(N - 1, 0, -1):\n    if A[i - 1] > A[i]:\n        ans.append((i, i + 1))\n        A[i] += A[i - 1]\nprint(len(ans))\nfor x, y in ans:\n    print(x, y)"
+      },
+      {
+        "id": "A3",
+        "similarity": 0.6137,
+        "same_problem": true,
+        "llm_name": "gemini",
+        "scenario": "fix_runtime_error",
+        "code": "n = int(input())\nm = [int(i) for i in input().split()]\n\nins = []\nl = sorted(m)\nif abs(l[-1]) > abs(l[0]):\n    # Focus on the largest element\n    highest = m.index(l[-1])\n    for i in range(len(m)-1):\n        if m[i] > m[i+1]:\n            m[i+1] += ((abs(m[i+1]-m[i])//abs(l[-1]))+1)\n            ins.extend([str(highest+1)+\" \"+str(i+2)] * ((abs(m[i+1]-m[i])//abs(l[-1]))+1))\nelse:\n    lowest = m.index(l[0])\n    for i in range(len(m)-1,0,-1):\n        if m[i] < m[i-1]:\n            m[i] += ((abs(m[i-1]-m[i])//abs(l[0]))+1)\n            ins.extend([str(lowest+1)+\" \"+str(i)] * ((abs(m[i-1]-m[i])//abs(l[0]))+1))\n\nprint(len(ins))\nfor i in ins:\n    print(i)"
+      }
+    ]
+  },
+  "explanation": {
+    "verdict": "human",
+    "confidence": "high",
+    "summary": "The detector's verdict is human with high confidence (P(AI) = 0.103).",
+    "summary_cites": [],
+    "key_points": [
+      {
+        "text": "op_spaced_ratio = 0 (human mean 0.624, AI mean 0.86) is consistent with human authorship.",
+        "cites": [
+          "F1"
+        ]
+      },
+      {
+        "text": "comma_space_ratio = 0.3 (human mean 0.613, AI mean 0.875) is consistent with human authorship.",
+        "cites": [
+          "F2"
+        ]
+      },
+      {
+        "text": "comment_line_ratio = 0.2 (human mean 0.028, AI mean 0.044) is consistent with human authorship.",
+        "cites": [
+          "F3"
+        ]
+      }
+    ],
+    "comparison": {
+      "text": "The nearest human example (similarity 0.7421) and the nearest AI example (similarity 0.6269) are shown for comparison.",
+      "cites": [
+        "H1",
+        "A1"
+      ]
+    },
+    "caveats": [
+      {
+        "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship.",
+        "cites": [
+          "C1"
+        ]
+      }
+    ]
+  },
+  "source": "fallback",
+  "attempts": [
+    {
+      "attempt": 1,
+      "failures": [
+        "LLM call failed: RuntimeError: GEMINI_API_KEY not found. Put it in .env (GEMINI_API_KEY=...) in the repo root."
+      ]
+    }
+  ]
+}

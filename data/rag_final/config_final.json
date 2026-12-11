@@ -1,0 +1,63 @@
+{
+  "name": "rag_final",
+  "purpose": "Demo / deployment corpus only. Built after all Phase 5 evaluation. Phase 5 numbers were computed on the leave-one-out corpus and are NOT recomputed with this one.",
+  "built_from": "data/rag_aig/v2",
+  "index_mode_used_by_app": "deploy (all splits)",
+  "codenet_rag_only_included": false,
+  "query_exclusion": "exact and near-duplicates of the query are excluded at search time (see samecheck)",
+  "created_utc": "2026-12-11T19:08:27+00:00",
+  "git_commit": "1bfe85a",
+  "seed": 42,
+  "files": [
+    {
+      "file": "config.json",
+      "bytes": 269,
+      "sha256": "033e03238d87bbd178de540f04d0fc9b17ee27a4828012be68b3bad6c25322ad"
+    },
+    {
+      "file": "emb.npy",
+      "bytes": 10266752,
+      "sha256": "0594e289771fb4eb39596bf75cb52db7219c537cdedca06c12a263d3b1d935d7"
+    },
+    {
+      "file": "index_deploy.faiss",
+      "bytes": 5683245,
+      "sha256": "f275e25d446a20763146d6c2784d19e844c9a1c5e3b0113a7b1ab0bfa4b506a7"
+    },
+    {
+      "file": "index_strict.faiss",
+      "bytes": 3972141,
+      "sha256": "f003a8c5d7d5306283fce0829efe5d5ba745151c1fe6e4a53639ae32e1451573"
+    },
+    {
+      "file": "meta.parquet",
+      "bytes": 1201376,
+      "sha256": "632b5d5454ed173d83f8c8c13a6cfdba9d343836027cfbecb7b268689c0cccde"
+    },
+    {
+      "file": "problems_chunks.parquet",
+      "bytes": 441124,
+      "sha256": "87a27e1e0bc5dcf081015a6cadc892d468eb015362638f0fbc49acdaf93daf88"
+    },
+    {
+      "file": "problems_emb.npy",
+      "bytes": 1493120,
+      "sha256": "1dc209c5438e3de06d8a8f511e06f92231584071b1631ddd99377de8cf83258a"
+    },
+    {
+      "file": "problems_info.parquet",
+      "bytes": 138893,
+      "sha256": "3e45f08b944fbf51dbbc83b096c17398fd33bc9f63769b8006ef45af349723e4"
+    },
+    {
+      "file": "rows_deploy.npy",
+      "bytes": 29728,
+      "sha256": "45c9a552c1640a0d1e72e97de9d0547b1e57762015e9f9046a76541611229048"
+    },
+    {
+      "file": "rows_strict.npy",
+      "bytes": 20816,
+      "sha256": "2965accf981b779c05d9a6d5125e210490744dba410274609dcebf13a5a486b1"
+    }
+  ]
+}

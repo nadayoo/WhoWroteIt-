@@ -1,0 +1,53 @@
+AUDIT data/rag_final   (git 1bfe85a)
+
+Files:
+  config.json                           0.00 MB
+  config_final.json                     0.00 MB
+  emb.npy                              10.27 MB
+  index_deploy.faiss                    5.68 MB
+  index_strict.faiss                    3.97 MB
+  meta.parquet                          1.20 MB
+  problems_chunks.parquet               0.44 MB
+  problems_emb.npy                      1.49 MB
+  problems_info.parquet                 0.14 MB
+  rows_deploy.npy                       0.03 MB
+  rows_strict.npy                       0.02 MB
+
+config.json:
+  backend: st
+  model: sentence-transformers/all-MiniLM-L6-v2
+  dim: 384
+  n_code: 6684
+  n_strict: 2586
+  n_deploy: 3700
+  n_problem_chunks: 972
+  problems_with_description: 800
+  near_dup_sim: 0.98
+  with_codenet: False
+
+Check                                        A         B  OK
+code vectors = metadata rows              6684      6684  yes
+problem vectors = problem chunks           972       972  yes
+vector dim (code = problems)               384       384  yes
+unique sample_id = rows                   6684      6684  yes
+
+embeddings unit-length (first 500): mean norm 1.0000
+rows in deploy index (in_deploy): 3700
+rows in strict index (in_strict): 2586
+problems with info: 800
+
+Deploy rows by split x label (0 = human, 1 = AI):
+label     0     1
+split            
+test    221   338
+train  1024  1562
+val     219   336
+
+Deploy rows by llm_name:
+llm_name
+human        1464
+codestral     852
+gemini        823
+codellama     561
+
+config_final.json present: True
