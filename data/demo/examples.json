@@ -1,0 +1,2287 @@
+[
+ {
+  "label": "AI-written file, detected (Codestral)",
+  "sample_id": "aigcodeset_005301",
+  "true_author": "codestral",
+  "scenario": "fix_wrong_answer",
+  "expected": {
+   "verdict": "ai",
+   "confidence": "low",
+   "outcome": "correct_ai"
+  },
+  "code": "sum41 = 0\nn = int(input())\nfor _ in range(n):\n    tmp = input().split(' ')\n    sum41 += float(tmp[0]) if tmp[1] == 'JPY' else float(tmp[0]) * 380000.0\n\nprint(sum41)",
+  "stored_result": {
+   "status": "ok",
+   "message": null,
+   "hint": null,
+   "reason": null,
+   "warnings": [],
+   "validation": {
+    "ok": true,
+    "warnings": [],
+    "parses": true,
+    "language_guess": "Python"
+   },
+   "used_fallback": false,
+   "timings": {},
+   "verdict": "ai",
+   "confidence": "low",
+   "evidence": {
+    "detector": {
+     "p_ai": 0.578,
+     "threshold": 0.45,
+     "verdict": "ai",
+     "confidence": "low",
+     "model": "feat_xgb"
+    },
+    "features": [
+     {
+      "id": "F1",
+      "name": "op_spaced_ratio",
+      "value": 1,
+      "human_mean": 0.624,
+      "ai_mean": 0.86,
+      "points_toward": "AI",
+      "meaning": "share of operators written with a space on both sides (a + b, not a+b); missing if the code has no operators"
+     },
+     {
+      "id": "F2",
+      "name": "line_len_mean",
+      "value": 22.571,
+      "human_mean": 18.596,
+      "ai_mean": 20.641,
+      "points_toward": "AI",
+      "meaning": "average line length in characters"
+     },
+     {
+      "id": "F3",
+      "name": "ast_frac_IfExp",
+      "value": 0.014,
+      "human_mean": 0.0,
+      "ai_mean": 0.0,
+      "points_toward": "human",
+      "meaning": "share of all syntax-tree nodes that are one-line conditionals (a if c else b)"
+     },
+     {
+      "id": "F4",
+      "name": "avg_args_per_function",
+      "value": 0,
+      "human_mean": 0.288,
+      "ai_mean": 0.527,
+      "points_toward": "human",
+      "meaning": "average number of arguments per function (0 if no functions)"
+     },
+     {
+      "id": "F5",
+      "name": "id_single_letter_ratio",
+      "value": 0.273,
+      "human_mean": 0.593,
+      "ai_mean": 0.58,
+      "points_toward": "human",
+      "meaning": "share of name occurrences that are one letter (i, n, a)"
+     }
+    ],
+    "ngrams": [
+     {
+      "id": "N1",
+      "ngram": "] ) *",
+      "points_toward": "AI"
+     },
+     {
+      "id": "N2",
+      "ngram": "+= ID (",
+      "points_toward": "AI"
+     },
+     {
+      "id": "N3",
+      "ngram": "<NL>",
+      "points_toward": "AI"
+     }
+    ],
+    "caveats": [
+     {
+      "id": "C1",
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship."
+     },
+     {
+      "id": "C2",
+      "text": "Consistent operator or comma spacing does not prove AI authorship; many human authors also space consistently."
+     }
+    ],
+    "retrieved": {
+     "human": [
+      {
+       "id": "H1",
+       "similarity": 0.8315,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "n = int(input())\nlst = [input().split() for i in range(n)]\n# print(lst)\n\n# float型に変換\nfor i in range(0, len(lst)):\n    lst[i][0] = float(lst[i][0])\n\nans_sum = 0\nfor i in range(0, len(lst)):\n    if lst[i][1] == 'JPY':\n        ans_sum += lst[i][0]\n    else:\n        ans_sum += lst[i][0]*380000\n\nprint(ans_sum)"
+      },
+      {
+       "id": "H2",
+       "similarity": 0.6389,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "N = int(input().strip())\nXU = []\nfor i in range(N):\n\tXU.append(list(map(str, input().strip().split(' '))))\t#[A][B]\n\nkane = 0\n\nfor i in range(N):\n    if(XU[i][1] == \"BTC\"):\n        kane = kane + float(XU[i][0])*380000\n    else:\n        kane = kane + float(XU[i][0])\n\nprint(kane)"
+      },
+      {
+       "id": "H3",
+       "similarity": 0.629,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n\nimport array\nfrom bisect import *\nfrom collections import *\nimport fractions\nimport heapq\nfrom itertools import *\nimport math\nimport random\nimport re\nimport string\nimport sys\n\nans = 0\nN = int(input())\nfor n in range(N):\n    x, u = input().split()\n    if u == 'JPY':\n        ans += int(x)\n    else:\n        ans += float(x) * 380000.0\nprint(\"{:.9f}\".format(ans))"
+      }
+     ],
+     "ai": [
+      {
+       "id": "A1",
+       "similarity": 0.8353,
+       "same_problem": true,
+       "llm_name": "gemini",
+       "scenario": "fix_runtime_error",
+       "code": "n = int(input())\nc = 0\nfor i in range(n):\n    a, b = input().split()\n    if b == 'JPY':\n        c += int(a)\n    else:\n        c += 380000.0 * float(a)\nprint(c)"
+      },
+      {
+       "id": "A2",
+       "similarity": 0.7808,
+       "same_problem": true,
+       "llm_name": "codestral",
+       "scenario": "from_scratch",
+       "code": "N = int(input())\ntotal_value = 0\n\nfor _ in range(N):\n    value, currency = input().split()\n    value = float(value)\n\n    if currency == 'JPY':\n        total_value += value\n    elif currency == 'BTC':\n        total_value += value * 380000.0\n\nprint(total_value)"
+      },
+      {
+       "id": "A3",
+       "similarity": 0.7433,
+       "same_problem": true,
+       "llm_name": "gemini",
+       "scenario": "from_scratch",
+       "code": "n = int(input())\ntotal_yen = 0\nfor _ in range(n):\n  x, u = input().split()\n  x = float(x)\n  if u == 'BTC':\n    x *= 380000.0\n  total_yen += x\nprint(total_yen)"
+      }
+     ]
+    },
+    "problem": {
+     "id": "P",
+     "problem_id": "p03110",
+     "title": "AtCoder Beginner Contest 119 - Digital Gifts",
+     "excerpt": "Score :\n200\npoints\nProblem Statement\nTakahashi received\notoshidama\n(New Year's money gifts) from\nN\nof his relatives.\nYou are given\nN\nvalues\nx_1, x_2, ..., x_N\nand\nN\nstrings\nu_1, u_2, ..., u_N\nas input. Each string\nu_i\nis either\nJPY\nor\nBTC\n, and\nx_i\nand\nu_i\nrepresent the content of the otoshidama fro",
+     "source": "inferred"
+    },
+    "submitted": {
+     "id": "S",
+     "code": "sum41 = 0\nn = int(input())\nfor _ in range(n):\n    tmp = input().split(' ')\n    sum41 += float(tmp[0]) if tmp[1] == 'JPY' else float(tmp[0]) * 380000.0\n\nprint(sum41)"
+    }
+   },
+   "retrieved": {
+    "human": [
+     {
+      "id": "H1",
+      "similarity": 0.8315,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "n = int(input())\nlst = [input().split() for i in range(n)]\n# print(lst)\n\n# float型に変換\nfor i in range(0, len(lst)):\n    lst[i][0] = float(lst[i][0])\n\nans_sum = 0\nfor i in range(0, len(lst)):\n    if lst[i][1] == 'JPY':\n        ans_sum += lst[i][0]\n    else:\n        ans_sum += lst[i][0]*380000\n\nprint(ans_sum)"
+     },
+     {
+      "id": "H2",
+      "similarity": 0.6389,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "N = int(input().strip())\nXU = []\nfor i in range(N):\n\tXU.append(list(map(str, input().strip().split(' '))))\t#[A][B]\n\nkane = 0\n\nfor i in range(N):\n    if(XU[i][1] == \"BTC\"):\n        kane = kane + float(XU[i][0])*380000\n    else:\n        kane = kane + float(XU[i][0])\n\nprint(kane)"
+     },
+     {
+      "id": "H3",
+      "similarity": 0.629,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n\nimport array\nfrom bisect import *\nfrom collections import *\nimport fractions\nimport heapq\nfrom itertools import *\nimport math\nimport random\nimport re\nimport string\nimport sys\n\nans = 0\nN = int(input())\nfor n in range(N):\n    x, u = input().split()\n    if u == 'JPY':\n        ans += int(x)\n    else:\n        ans += float(x) * 380000.0\nprint(\"{:.9f}\".format(ans))"
+     }
+    ],
+    "ai": [
+     {
+      "id": "A1",
+      "similarity": 0.8353,
+      "same_problem": true,
+      "llm_name": "gemini",
+      "scenario": "fix_runtime_error",
+      "code": "n = int(input())\nc = 0\nfor i in range(n):\n    a, b = input().split()\n    if b == 'JPY':\n        c += int(a)\n    else:\n        c += 380000.0 * float(a)\nprint(c)"
+     },
+     {
+      "id": "A2",
+      "similarity": 0.7808,
+      "same_problem": true,
+      "llm_name": "codestral",
+      "scenario": "from_scratch",
+      "code": "N = int(input())\ntotal_value = 0\n\nfor _ in range(N):\n    value, currency = input().split()\n    value = float(value)\n\n    if currency == 'JPY':\n        total_value += value\n    elif currency == 'BTC':\n        total_value += value * 380000.0\n\nprint(total_value)"
+     },
+     {
+      "id": "A3",
+      "similarity": 0.7433,
+      "same_problem": true,
+      "llm_name": "gemini",
+      "scenario": "from_scratch",
+      "code": "n = int(input())\ntotal_yen = 0\nfor _ in range(n):\n  x, u = input().split()\n  x = float(x)\n  if u == 'BTC':\n    x *= 380000.0\n  total_yen += x\nprint(total_yen)"
+     }
+    ]
+   },
+   "explanation": {
+    "verdict": "ai",
+    "confidence": "low",
+    "summary": "The detector identifies features in S that are consistent with both human and AI patterns, leading to an inconclusive result regarding authorship.",
+    "summary_cites": [
+     "S"
+    ],
+    "key_points": [
+     {
+      "text": "The op_spaced_ratio of 1 and line_len_mean of 22.571 in S point toward AI patterns.",
+      "cites": [
+       "F1",
+       "F2",
+       "S"
+      ]
+     },
+     {
+      "text": "The ast_frac_IfExp of 0.014, avg_args_per_function of 0, and id_single_letter_ratio of 0.273 in S point toward human patterns.",
+      "cites": [
+       "F3",
+       "F4",
+       "F5",
+       "S"
+      ]
+     },
+     {
+      "text": "Specific ngrams like ] ) * and += ID ( are associated with AI-generated code.",
+      "cites": [
+       "N1",
+       "N2"
+      ]
+     }
+    ],
+    "comparison": {
+     "text": "The code in S uses a compact conditional expression similar to the logic found in AI examples like A1, whereas human examples H1, H2, and H3 typically use more verbose if-else blocks.",
+     "cites": [
+      "S",
+      "H1",
+      "H2",
+      "H3",
+      "A1"
+     ]
+    },
+    "caveats": [
+     {
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship.",
+      "cites": [
+       "C1"
+      ]
+     }
+    ]
+   },
+   "source": "llm"
+  }
+ },
+ {
+  "label": "AI-written file, detected (CodeLlama)",
+  "sample_id": "aigcodeset_004921",
+  "true_author": "codellama",
+  "scenario": "fix_runtime_error",
+  "expected": {
+   "verdict": "ai",
+   "confidence": "low",
+   "outcome": "correct_ai"
+  },
+  "code": "n, a, b = map(int, input().split())\nans = 0\nfor i in range(n - 1):\n    ans += max(a * (x[i + 1] - x[i]), b)\nprint(ans)",
+  "stored_result": {
+   "status": "ok",
+   "message": null,
+   "hint": null,
+   "reason": null,
+   "warnings": [],
+   "validation": {
+    "ok": true,
+    "warnings": [],
+    "parses": true,
+    "language_guess": "Python"
+   },
+   "used_fallback": false,
+   "timings": {},
+   "verdict": "ai",
+   "confidence": "low",
+   "evidence": {
+    "detector": {
+     "p_ai": 0.653,
+     "threshold": 0.45,
+     "verdict": "ai",
+     "confidence": "low",
+     "model": "feat_xgb"
+    },
+    "features": [
+     {
+      "id": "F1",
+      "name": "op_spaced_ratio",
+      "value": 1,
+      "human_mean": 0.624,
+      "ai_mean": 0.86,
+      "points_toward": "AI",
+      "meaning": "share of operators written with a space on both sides (a + b, not a+b); missing if the code has no operators"
+     },
+     {
+      "id": "F2",
+      "name": "comma_space_ratio",
+      "value": 1,
+      "human_mean": 0.613,
+      "ai_mean": 0.875,
+      "points_toward": "AI",
+      "meaning": "share of commas followed by a space (a, b rather than a,b); missing if the code has no commas"
+     },
+     {
+      "id": "F3",
+      "name": "line_len_mean",
+      "value": 22.8,
+      "human_mean": 18.596,
+      "ai_mean": 20.641,
+      "points_toward": "AI",
+      "meaning": "average line length in characters"
+     },
+     {
+      "id": "F4",
+      "name": "max_blank_run",
+      "value": 0,
+      "human_mean": 0.887,
+      "ai_mean": 0.75,
+      "points_toward": "AI",
+      "meaning": "longest run of consecutive blank lines"
+     },
+     {
+      "id": "F5",
+      "name": "avg_args_per_function",
+      "value": 0,
+      "human_mean": 0.288,
+      "ai_mean": 0.527,
+      "points_toward": "human",
+      "meaning": "average number of arguments per function (0 if no functions)"
+     }
+    ],
+    "ngrams": [
+     {
+      "id": "N1",
+      "ngram": "+= ID (",
+      "points_toward": "AI"
+     },
+     {
+      "id": "N2",
+      "ngram": "<NL>",
+      "points_toward": "AI"
+     },
+     {
+      "id": "N3",
+      "ngram": "ID * (",
+      "points_toward": "human"
+     }
+    ],
+    "caveats": [
+     {
+      "id": "C1",
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship."
+     },
+     {
+      "id": "C2",
+      "text": "Consistent operator or comma spacing does not prove AI authorship; many human authors also space consistently."
+     }
+    ],
+    "retrieved": {
+     "human": [
+      {
+       "id": "H1",
+       "similarity": 0.8999,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "n,a,b=map(int,input().split())\nX=list(map(int,input().split()))\nans=0\nfor i in range(n-1):\n    ans+=min(a*(X[i+1]-X[i]),b)\nprint(ans)"
+      },
+      {
+       "id": "H2",
+       "similarity": 0.8868,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "N,A,B = map(int,input().split())\nX = list(map(int,input().split()))\n\nans = 0\nfor i in range(1,N):\n    if (X[i]-X[i-1])*A > B:\n        ans += B\n    else:\n        ans += (X[i]-X[i-1])*A\nprint(ans)"
+      },
+      {
+       "id": "H3",
+       "similarity": 0.8743,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "N,A,B = map(int,input().split())\nX = list(map(int,input().split()))\n\nans = 0\nt = 1\nfor i in range(len(X)-1):\n    ans += min((X[i+1] - X[i])*A,B)\nprint(ans)"
+      }
+     ],
+     "ai": [
+      {
+       "id": "A1",
+       "similarity": 0.8907,
+       "same_problem": true,
+       "llm_name": "gemini",
+       "scenario": "fix_runtime_error",
+       "code": "N, A, B = map(int, input().split())\nX = list(map(int, input().split()))\nres = 0\nfor i in range(N - 1):\n  if X[i + 1] - X[i] > B:\n    res += B\n  else:\n    res += A * (X[i + 1] - X[i])\nprint(res)"
+      },
+      {
+       "id": "A2",
+       "similarity": 0.8821,
+       "same_problem": true,
+       "llm_name": "gemini",
+       "scenario": "fix_wrong_answer",
+       "code": "N, A, B = map(int, input().split())\nX = list(map(int, input().split()))\nres = 0\nfor i in range(N - 1):\n  res += min(A * (X[i + 1] - X[i]), B)\nprint(res)"
+      },
+      {
+       "id": "A3",
+       "similarity": 0.797,
+       "same_problem": true,
+       "llm_name": "codestral",
+       "scenario": "fix_runtime_error",
+       "code": "N, A, B = map(int, input().split())\nX = list(map(int, input().split()))\n\ndist = [0] * (N - 1)\nfor i in range(N - 1):\n    dist[i] = X[i + 1] - X[i]\n\nfatigue = 0\nfor i in dist:\n    if i * A < B:\n        fatigue += i * A\n    else:\n        fatigue += B\n\nprint(fatigue)"
+      }
+     ]
+    },
+    "problem": {
+     "id": "P",
+     "problem_id": "p03829",
+     "title": "AtCoder Beginner Contest 052 - Walk and Teleport",
+     "excerpt": "Score :\n500\npoints\nProblem Statement\nThere are\nN\ntowns on a line running east-west.\nThe towns are numbered\n1\nthrough\nN\n, in order from west to east.\nEach point on the line has a one-dimensional coordinate, and a point that is farther east has a greater coordinate value.\nThe coordinate of town\ni\nis\nX",
+     "source": "inferred"
+    },
+    "submitted": {
+     "id": "S",
+     "code": "n, a, b = map(int, input().split())\nans = 0\nfor i in range(n - 1):\n    ans += max(a * (x[i + 1] - x[i]), b)\nprint(ans)"
+    }
+   },
+   "retrieved": {
+    "human": [
+     {
+      "id": "H1",
+      "similarity": 0.8999,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "n,a,b=map(int,input().split())\nX=list(map(int,input().split()))\nans=0\nfor i in range(n-1):\n    ans+=min(a*(X[i+1]-X[i]),b)\nprint(ans)"
+     },
+     {
+      "id": "H2",
+      "similarity": 0.8868,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "N,A,B = map(int,input().split())\nX = list(map(int,input().split()))\n\nans = 0\nfor i in range(1,N):\n    if (X[i]-X[i-1])*A > B:\n        ans += B\n    else:\n        ans += (X[i]-X[i-1])*A\nprint(ans)"
+     },
+     {
+      "id": "H3",
+      "similarity": 0.8743,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "N,A,B = map(int,input().split())\nX = list(map(int,input().split()))\n\nans = 0\nt = 1\nfor i in range(len(X)-1):\n    ans += min((X[i+1] - X[i])*A,B)\nprint(ans)"
+     }
+    ],
+    "ai": [
+     {
+      "id": "A1",
+      "similarity": 0.8907,
+      "same_problem": true,
+      "llm_name": "gemini",
+      "scenario": "fix_runtime_error",
+      "code": "N, A, B = map(int, input().split())\nX = list(map(int, input().split()))\nres = 0\nfor i in range(N - 1):\n  if X[i + 1] - X[i] > B:\n    res += B\n  else:\n    res += A * (X[i + 1] - X[i])\nprint(res)"
+     },
+     {
+      "id": "A2",
+      "similarity": 0.8821,
+      "same_problem": true,
+      "llm_name": "gemini",
+      "scenario": "fix_wrong_answer",
+      "code": "N, A, B = map(int, input().split())\nX = list(map(int, input().split()))\nres = 0\nfor i in range(N - 1):\n  res += min(A * (X[i + 1] - X[i]), B)\nprint(res)"
+     },
+     {
+      "id": "A3",
+      "similarity": 0.797,
+      "same_problem": true,
+      "llm_name": "codestral",
+      "scenario": "fix_runtime_error",
+      "code": "N, A, B = map(int, input().split())\nX = list(map(int, input().split()))\n\ndist = [0] * (N - 1)\nfor i in range(N - 1):\n    dist[i] = X[i + 1] - X[i]\n\nfatigue = 0\nfor i in dist:\n    if i * A < B:\n        fatigue += i * A\n    else:\n        fatigue += B\n\nprint(fatigue)"
+     }
+    ]
+   },
+   "explanation": {
+    "verdict": "ai",
+    "confidence": "low",
+    "summary": "The detector's analysis points toward AI-generated code based on several stylistic features, though the confidence is low and the result is not definitive.",
+    "summary_cites": [
+     "F1",
+     "F2",
+     "F3",
+     "F4"
+    ],
+    "key_points": [
+     {
+      "text": "The code exhibits consistent operator and comma spacing, which aligns with AI-generated patterns.",
+      "cites": [
+       "F1",
+       "F2"
+      ]
+     },
+     {
+      "text": "The average line length and lack of blank lines are consistent with AI-generated code.",
+      "cites": [
+       "F3",
+       "F4"
+      ]
+     },
+     {
+      "text": "The average number of arguments per function points toward human-written code.",
+      "cites": [
+       "F5"
+      ]
+     }
+    ],
+    "comparison": {
+     "text": "The submitted code S uses consistent spacing around operators and commas, similar to the AI examples A1 and A2, whereas human examples like H1 show more compact spacing.",
+     "cites": [
+      "S",
+      "H1",
+      "A1",
+      "A2"
+     ]
+    },
+    "caveats": [
+     {
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship.",
+      "cites": [
+       "C1"
+      ]
+     }
+    ]
+   },
+   "source": "llm"
+  }
+ },
+ {
+  "label": "Human-written file, detected",
+  "sample_id": "aigcodeset_000010",
+  "true_author": "human",
+  "scenario": "human",
+  "expected": {
+   "verdict": "human",
+   "confidence": "high",
+   "outcome": "correct_human"
+  },
+  "code": "N=int(input())\nA=list(map(int,input().split()))\n\ndef euclid(a,b):\n    #print(a,b)\n    if b==0:\n        return a\n    else:\n        return euclid(b, a%b)\n\nm=1\nfor n in range(N):\n# 2重のforループ？\n# 最大公約数の最大を出力?\n    if n==N-1:\n        l=euclid(max(A[n],A[0]), min(A[n],A[0]))\n    else:\n        l=euclid(max(A[n],A[n+1]), min(A[n],A[n+1]))\n    if m<l:\n        m=l\n    #print(l)\n\nprint(m)\n",
+  "stored_result": {
+   "status": "ok",
+   "message": null,
+   "hint": null,
+   "reason": null,
+   "warnings": [],
+   "validation": {
+    "ok": true,
+    "warnings": [],
+    "parses": true,
+    "language_guess": "Python"
+   },
+   "used_fallback": false,
+   "timings": {},
+   "verdict": "human",
+   "confidence": "high",
+   "evidence": {
+    "detector": {
+     "p_ai": 0.103,
+     "threshold": 0.45,
+     "verdict": "human",
+     "confidence": "high",
+     "model": "feat_xgb"
+    },
+    "features": [
+     {
+      "id": "F1",
+      "name": "op_spaced_ratio",
+      "value": 0,
+      "human_mean": 0.624,
+      "ai_mean": 0.86,
+      "points_toward": "human",
+      "meaning": "share of operators written with a space on both sides (a + b, not a+b); missing if the code has no operators"
+     },
+     {
+      "id": "F2",
+      "name": "comma_space_ratio",
+      "value": 0.3,
+      "human_mean": 0.613,
+      "ai_mean": 0.875,
+      "points_toward": "human",
+      "meaning": "share of commas followed by a space (a, b rather than a,b); missing if the code has no commas"
+     },
+     {
+      "id": "F3",
+      "name": "comment_line_ratio",
+      "value": 0.2,
+      "human_mean": 0.028,
+      "ai_mean": 0.044,
+      "points_toward": "human",
+      "meaning": "comment-only lines divided by non-blank lines"
+     },
+     {
+      "id": "F4",
+      "name": "avg_args_per_function",
+      "value": 2,
+      "human_mean": 0.288,
+      "ai_mean": 0.527,
+      "points_toward": "AI",
+      "meaning": "average number of arguments per function (0 if no functions)"
+     },
+     {
+      "id": "F5",
+      "name": "line_len_mean",
+      "value": 15.478,
+      "human_mean": 18.596,
+      "ai_mean": 20.641,
+      "points_toward": "human",
+      "meaning": "average line length in characters"
+     }
+    ],
+    "ngrams": [
+     {
+      "id": "N1",
+      "ngram": "COMMENT <NL> <NL>",
+      "points_toward": "human"
+     },
+     {
+      "id": "N2",
+      "ngram": "return",
+      "points_toward": "AI"
+     },
+     {
+      "id": "N3",
+      "ngram": "COMMENT",
+      "points_toward": "human"
+     }
+    ],
+    "caveats": [
+     {
+      "id": "C1",
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship."
+     }
+    ],
+    "retrieved": {
+     "human": [
+      {
+       "id": "H1",
+       "similarity": 0.7421,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "n=int(input())\na=list(map(int,input().split()))\nprint(2*n-1)\nif abs(max(a))>=abs(min(a)):\n    b=a.index(max(a))\n    for i in range(n):\n        print(b+1,i+1)\n    for j in range(n-1):\n        print(j+1,j+2)\n    \nelse:\n    b=a.index(min(a))\n    for i in range(n):\n        print(b+1,i+1)\n    for j in range(n-1,0,-1):\n        print(j+1,j)"
+      },
+      {
+       "id": "H2",
+       "similarity": 0.7219,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "N = int(input())\nA = list(map(int, input().split()))\n\nM = max(A)\nm = min(A)\nprint(2*N-2)\n\nif M+m >= 0:\n  a = A.index(M)\n  for i in range(N):\n    if i != a:\n      #A[i] += M\n      print(a+1, i+1)\n  for i in range(N-1):\n    #A[i+1] += A[i]\n    print(i+1, i+2)\nelse:\n  a = A.index(m)\n  for i in range(N):\n    if i != a:\n      print(a+1, i+1)\n  for i in range(N, 1, -1):\n    print(i, i-1)"
+      },
+      {
+       "id": "H3",
+       "similarity": 0.6022,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "def main():\n    n, *a = map(int, open(0).read().split())\n    p, q = min(a), max(a)\n\n    if p == q:\n        print(0)\n        exit()\n\n    x = []\n    f, g = a.index(p) + 1, a.index(q) + 1\n    if abs(p) > abs(q):\n        for i in range(n):\n            if a[i] > 0:\n                x.append((f, i + 1))\n        for i in range(n - 1):\n            x.append((n - i, n - i - 1))\n\n    else:\n        for i in range(n):\n            if a[i] < 0:\n                x.append((g, i + 1))\n        for i in range(n - 1):\n            x.append((i + 1, i + 2))\n\n    print(len(x))"
+      }
+     ],
+     "ai": [
+      {
+       "id": "A1",
+       "similarity": 0.6269,
+       "same_problem": true,
+       "llm_name": "codestral",
+       "scenario": "fix_wrong_answer",
+       "code": "N, *A = map(int, open(0).read().split())\n\nmi = min(A)\n\nans = []\nfor i in range(1, N):\n    ans.append((0, i))\n\nfor i in range(1, N):\n    ans.append((i, i - 1))\n\nfor i in range(1, N):\n    ans.append((i, 0))\n\nprint(len(ans))\nfor x, y in ans:\n    print(x + 1, y + 1)"
+      },
+      {
+       "id": "A2",
+       "similarity": 0.6138,
+       "same_problem": true,
+       "llm_name": "gemini",
+       "scenario": "fix_wrong_answer",
+       "code": "N = int(input())\nA = list(map(int, input().split()))\n\nans = []\nfor i in range(N - 1, 0, -1):\n    if A[i - 1] > A[i]:\n        ans.append((i, i + 1))\n        A[i] += A[i - 1]\nprint(len(ans))\nfor x, y in ans:\n    print(x, y)"
+      },
+      {
+       "id": "A3",
+       "similarity": 0.6137,
+       "same_problem": true,
+       "llm_name": "gemini",
+       "scenario": "fix_runtime_error",
+       "code": "n = int(input())\nm = [int(i) for i in input().split()]\n\nins = []\nl = sorted(m)\nif abs(l[-1]) > abs(l[0]):\n    # Focus on the largest element\n    highest = m.index(l[-1])\n    for i in range(len(m)-1):\n        if m[i] > m[i+1]:\n            m[i+1] += ((abs(m[i+1]-m[i])//abs(l[-1]))+1)\n            ins.extend([str(highest+1)+\" \"+str(i+2)] * ((abs(m[i+1]-m[i])//abs(l[-1]))+1))\nelse:\n    lowest = m.index(l[0])\n    for i in range(len(m)-1,0,-1):\n        if m[i] < m[i-1]:\n            m[i] += ((abs(m[i-1]-m[i])//abs(l[0]))+1)\n            ins.extend([str(lowest+1)+\" \"+str(i)] * ((abs(m[i-1]-m[i])//abs(l[0]))+1))\n\nprint(len(ins))\nfor i in ins:\n    print(i)"
+      }
+     ]
+    },
+    "problem": {
+     "id": "P",
+     "problem_id": "p03496",
+     "title": "AtCoder Beginner Contest 081 - Non-decreasing",
+     "excerpt": "Score :\n600\npoints\nProblem Statement\nSnuke has an integer sequence,\na\n, of length\nN\n. The\ni\n-th element of\na\n(\n1\n-indexed) is\na_{i}\n.\nHe can perform the following operation any number of times:\nOperation: Choose integers\nx\nand\ny\nbetween\n1\nand\nN\n(inclusive), and add\na_x\nto\na_y\n.\nHe would like to perf",
+     "source": "inferred"
+    },
+    "submitted": {
+     "id": "S",
+     "code": "N=int(input())\nA=list(map(int,input().split()))\n\ndef euclid(a,b):\n    #print(a,b)\n    if b==0:\n        return a\n    else:\n        return euclid(b, a%b)\n\nm=1\nfor n in range(N):\n# 2重のforループ？\n# 最大公約数の最大を出力?\n    if n==N-1:\n        l=euclid(max(A[n],A[0]), min(A[n],A[0]))\n    else:\n        l=euclid(max(A[n],A[n+1]), min(A[n],A[n+1]))\n    if m<l:\n        m=l\n    #print(l)\n\nprint(m)\n"
+    }
+   },
+   "retrieved": {
+    "human": [
+     {
+      "id": "H1",
+      "similarity": 0.7421,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "n=int(input())\na=list(map(int,input().split()))\nprint(2*n-1)\nif abs(max(a))>=abs(min(a)):\n    b=a.index(max(a))\n    for i in range(n):\n        print(b+1,i+1)\n    for j in range(n-1):\n        print(j+1,j+2)\n    \nelse:\n    b=a.index(min(a))\n    for i in range(n):\n        print(b+1,i+1)\n    for j in range(n-1,0,-1):\n        print(j+1,j)"
+     },
+     {
+      "id": "H2",
+      "similarity": 0.7219,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "N = int(input())\nA = list(map(int, input().split()))\n\nM = max(A)\nm = min(A)\nprint(2*N-2)\n\nif M+m >= 0:\n  a = A.index(M)\n  for i in range(N):\n    if i != a:\n      #A[i] += M\n      print(a+1, i+1)\n  for i in range(N-1):\n    #A[i+1] += A[i]\n    print(i+1, i+2)\nelse:\n  a = A.index(m)\n  for i in range(N):\n    if i != a:\n      print(a+1, i+1)\n  for i in range(N, 1, -1):\n    print(i, i-1)"
+     },
+     {
+      "id": "H3",
+      "similarity": 0.6022,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "def main():\n    n, *a = map(int, open(0).read().split())\n    p, q = min(a), max(a)\n\n    if p == q:\n        print(0)\n        exit()\n\n    x = []\n    f, g = a.index(p) + 1, a.index(q) + 1\n    if abs(p) > abs(q):\n        for i in range(n):\n            if a[i] > 0:\n                x.append((f, i + 1))\n        for i in range(n - 1):\n            x.append((n - i, n - i - 1))\n\n    else:\n        for i in range(n):\n            if a[i] < 0:\n                x.append((g, i + 1))\n        for i in range(n - 1):\n            x.append((i + 1, i + 2))\n\n    print(len(x))"
+     }
+    ],
+    "ai": [
+     {
+      "id": "A1",
+      "similarity": 0.6269,
+      "same_problem": true,
+      "llm_name": "codestral",
+      "scenario": "fix_wrong_answer",
+      "code": "N, *A = map(int, open(0).read().split())\n\nmi = min(A)\n\nans = []\nfor i in range(1, N):\n    ans.append((0, i))\n\nfor i in range(1, N):\n    ans.append((i, i - 1))\n\nfor i in range(1, N):\n    ans.append((i, 0))\n\nprint(len(ans))\nfor x, y in ans:\n    print(x + 1, y + 1)"
+     },
+     {
+      "id": "A2",
+      "similarity": 0.6138,
+      "same_problem": true,
+      "llm_name": "gemini",
+      "scenario": "fix_wrong_answer",
+      "code": "N = int(input())\nA = list(map(int, input().split()))\n\nans = []\nfor i in range(N - 1, 0, -1):\n    if A[i - 1] > A[i]:\n        ans.append((i, i + 1))\n        A[i] += A[i - 1]\nprint(len(ans))\nfor x, y in ans:\n    print(x, y)"
+     },
+     {
+      "id": "A3",
+      "similarity": 0.6137,
+      "same_problem": true,
+      "llm_name": "gemini",
+      "scenario": "fix_runtime_error",
+      "code": "n = int(input())\nm = [int(i) for i in input().split()]\n\nins = []\nl = sorted(m)\nif abs(l[-1]) > abs(l[0]):\n    # Focus on the largest element\n    highest = m.index(l[-1])\n    for i in range(len(m)-1):\n        if m[i] > m[i+1]:\n            m[i+1] += ((abs(m[i+1]-m[i])//abs(l[-1]))+1)\n            ins.extend([str(highest+1)+\" \"+str(i+2)] * ((abs(m[i+1]-m[i])//abs(l[-1]))+1))\nelse:\n    lowest = m.index(l[0])\n    for i in range(len(m)-1,0,-1):\n        if m[i] < m[i-1]:\n            m[i] += ((abs(m[i-1]-m[i])//abs(l[0]))+1)\n            ins.extend([str(lowest+1)+\" \"+str(i)] * ((abs(m[i-1]-m[i])//abs(l[0]))+1))\n\nprint(len(ins))\nfor i in ins:\n    print(i)"
+     }
+    ]
+   },
+   "explanation": {
+    "verdict": "human",
+    "confidence": "high",
+    "summary": "The analysis of the submitted code points toward human authorship based on several stylistic features, despite some conflicting evidence regarding function arguments and specific n-grams.",
+    "summary_cites": [
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F5",
+     "N2"
+    ],
+    "key_points": [
+     {
+      "text": "The code exhibits a low ratio of spaced operators and commas followed by spaces, which is consistent with human-written patterns.",
+      "cites": [
+       "F1",
+       "F2"
+      ]
+     },
+     {
+      "text": "The high comment-to-line ratio and shorter average line length align with human-authored code characteristics.",
+      "cites": [
+       "F3",
+       "F5"
+      ]
+     },
+     {
+      "text": "The average number of arguments per function and the presence of the 'return' n-gram point toward AI-generated patterns.",
+      "cites": [
+       "F4",
+       "N2"
+      ]
+     }
+    ],
+    "comparison": {
+     "text": "The submitted code (S) uses a custom function 'euclid' and includes comments, whereas the retrieved human examples (H1, H2, H3) and AI examples (A1, A2, A3) generally focus on direct list manipulation for the inferred problem.",
+     "cites": [
+      "S",
+      "H1",
+      "H2",
+      "H3",
+      "A1",
+      "A2",
+      "A3"
+     ]
+    },
+    "caveats": [
+     {
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship.",
+      "cites": [
+       "C1"
+      ]
+     }
+    ]
+   },
+   "source": "llm"
+  }
+ },
+ {
+  "label": "Human-written file, detected (medium confidence)",
+  "sample_id": "aigcodeset_003053",
+  "true_author": "human",
+  "scenario": "human",
+  "expected": {
+   "verdict": "human",
+   "confidence": "medium",
+   "outcome": "correct_human"
+  },
+  "code": "n = int(input())\na = list(map(int, input().split()))\nb = list(map(int, input().split()))\n\nc = [0]*(n+1)\nans = 0\nfor i in range(n):\n  if b[i]+c[i] > a[i]:\n    if c[i]>=a[i]:\n      ans = ans + a[i]\n      c[i+1] = b[i]\n    else:\n      ans = ans + a[i]\n      c[i+1] = b[i]+c[i]-a[i]\n  else:\n    ans = ans + b[i] + c[i]\nif c[n]>a[n]:\n  ans = ans + a[n]\nelse:\n  ans = ans + c[n]\nprint(ans)\n\n",
+  "stored_result": {
+   "status": "ok",
+   "message": null,
+   "hint": null,
+   "reason": null,
+   "warnings": [],
+   "validation": {
+    "ok": true,
+    "warnings": [],
+    "parses": true,
+    "language_guess": "Python"
+   },
+   "used_fallback": false,
+   "timings": {},
+   "verdict": "human",
+   "confidence": "medium",
+   "evidence": {
+    "detector": {
+     "p_ai": 0.172,
+     "threshold": 0.45,
+     "verdict": "human",
+     "confidence": "medium",
+     "model": "feat_xgb"
+    },
+    "features": [
+     {
+      "id": "F1",
+      "name": "op_spaced_ratio",
+      "value": 0.692,
+      "human_mean": 0.624,
+      "ai_mean": 0.86,
+      "points_toward": "human",
+      "meaning": "share of operators written with a space on both sides (a + b, not a+b); missing if the code has no operators"
+     },
+     {
+      "id": "F2",
+      "name": "comma_space_ratio",
+      "value": 1,
+      "human_mean": 0.613,
+      "ai_mean": 0.875,
+      "points_toward": "AI",
+      "meaning": "share of commas followed by a space (a, b rather than a,b); missing if the code has no commas"
+     },
+     {
+      "id": "F3",
+      "name": "line_len_mean",
+      "value": 17.286,
+      "human_mean": 18.596,
+      "ai_mean": 20.641,
+      "points_toward": "human",
+      "meaning": "average line length in characters"
+     },
+     {
+      "id": "F4",
+      "name": "ast_frac_Assign",
+      "value": 0.048,
+      "human_mean": 0.04,
+      "ai_mean": 0.038,
+      "points_toward": "human",
+      "meaning": "share of all syntax-tree nodes that are plain assignments (x = ...)"
+     },
+     {
+      "id": "F5",
+      "name": "ast_frac_Expr",
+      "value": 0.004,
+      "human_mean": 0.02,
+      "ai_mean": 0.02,
+      "points_toward": "human",
+      "meaning": "share of all syntax-tree nodes that are bare expression statements (e.g. a call on its own line)"
+     }
+    ],
+    "ngrams": [
+     {
+      "id": "N1",
+      "ngram": "ID ] >",
+      "points_toward": "AI"
+     },
+     {
+      "id": "N2",
+      "ngram": "<NL>",
+      "points_toward": "AI"
+     },
+     {
+      "id": "N3",
+      "ngram": "+ NUM ]",
+      "points_toward": "human"
+     }
+    ],
+    "caveats": [
+     {
+      "id": "C1",
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship."
+     },
+     {
+      "id": "C2",
+      "text": "Consistent operator or comma spacing does not prove AI authorship; many human authors also space consistently."
+     }
+    ],
+    "retrieved": {
+     "human": [
+      {
+       "id": "H1",
+       "similarity": 0.8418,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "N = int(input())\nA = list(map(int, input().split()))\nB = list(map(int, input().split()))\nC = list(map(int, input().split()))\n\ncnt = 0\nfor i in range(N-1):\n    cnt += B[A[i]-1]\n    if A[i] + 1 == A[i+1]:\n        cnt += C[A[i]-1]\n    \ncnt += B[A[N-1]-1]\nprint(cnt)"
+      },
+      {
+       "id": "H2",
+       "similarity": 0.7093,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "pre=-1\nn=int(input())\nal=list(map(int,input().split()))\nbl=list(map(int,input().split()))\ncl=[0]+list(map(int,input().split()))\nans=0\nprec=0\nfor  a,b in zip(al,bl):\n    ans+=b\n    if pre+1==a:ans+=cl[pre]\n    pre=a\nprint(ans)"
+      },
+      {
+       "id": "H3",
+       "similarity": 0.6584,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "mod=10**9+7\nimport math\nimport sys\nfrom collections import deque\nimport heapq\nimport copy\nimport itertools\nfrom itertools import permutations\nfrom itertools import combinations\nimport bisect\ndef mi() : return map(int,sys.stdin.readline().split())\ndef ii() : return int(sys.stdin.readline().rstrip())\ndef i() : return sys.stdin.readline().rstrip()\na=ii()\nl=[list(mi()) for _ in range(3)]\nans=0\nfor i in range(a-1):\n  ans+=l[1][l[0][i]-1]\n  if l[0][i]+1==l[0][i+1]:\n    ans+=l[2][l[0][i]-1]\nprint(ans+l[1][l[0][a-1]-1])"
+      }
+     ],
+     "ai": [
+      {
+       "id": "A1",
+       "similarity": 0.8264,
+       "same_problem": true,
+       "llm_name": "gemini",
+       "scenario": "fix_runtime_error",
+       "code": "N = int(input())\nA_list = list(map(int,input().split()))\nB_list = list(map(int,input().split()))\nC_list = list(map(int,input().split()))\nans = sum(B_list)\n\nfor i in range(N - 1):\n    if A_list[i + 1] == A_list[i] + 1:\n        ans += C_list[i]\nprint(ans)"
+      },
+      {
+       "id": "A2",
+       "similarity": 0.8132,
+       "same_problem": true,
+       "llm_name": "codestral",
+       "scenario": "fix_runtime_error",
+       "code": "N = int(input())\nA_list = list(map(int,input().split()))\nB_list = list(map(int,input().split()))\nC_list = list(map(int,input().split()))\nans = sum(B_list)\n\nfor i in range(1, N):\n    if A_list[i] == A_list[i-1] + 1:\n        ans += C_list[A_list[i] - 2]\nprint(ans)"
+      },
+      {
+       "id": "A3",
+       "similarity": 0.7883,
+       "same_problem": true,
+       "llm_name": "codellama",
+       "scenario": "fix_runtime_error",
+       "code": "N = int(input())\nA = []\nB = []\nC = []\nfor i in range(1,N+1):\n  A += [int(input())]\nfor i in range(1,N+1):\n  B += [int(input())]\nfor i in range(1,N+1):\n  C += [int(input())]\nd = 0\nfor i in range(1,N):\n  if A[i] == A[i-1]+1:\n    d += C[i-1]\nfor i in range(1,N+1):\n  d += B[i-1]\nprint(d)"
+      }
+     ]
+    },
+    "problem": {
+     "id": "P",
+     "problem_id": "p02916",
+     "title": "AtCoder Beginner Contest 140 - Buffet",
+     "excerpt": "Score :\n200\npoints\nProblem Statement\nTakahashi went to an all-you-can-eat buffet with\nN\nkinds of dishes and ate all of them (Dish\n1\n, Dish\n2\n,\n\\ldots\n, Dish\nN\n) once.\nThe\ni\n-th dish\n(1 \\leq i \\leq N)\nhe ate was Dish\nA_i\n.\nWhen he eats Dish\ni\n(1 \\leq i \\leq N)\n, he gains\nB_i\nsatisfaction points.\nAddi",
+     "source": "inferred"
+    },
+    "submitted": {
+     "id": "S",
+     "code": "n = int(input())\na = list(map(int, input().split()))\nb = list(map(int, input().split()))\n\nc = [0]*(n+1)\nans = 0\nfor i in range(n):\n  if b[i]+c[i] > a[i]:\n    if c[i]>=a[i]:\n      ans = ans + a[i]\n      c[i+1] = b[i]\n    else:\n      ans = ans + a[i]\n      c[i+1] = b[i]+c[i]-a[i]\n  else:\n    ans = ans + b[i] + c[i]\nif c[n]>a[n]:\n  ans = ans + a[n]\nelse:\n  ans = ans + c[n]\nprint(ans)\n\n"
+    }
+   },
+   "retrieved": {
+    "human": [
+     {
+      "id": "H1",
+      "similarity": 0.8418,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "N = int(input())\nA = list(map(int, input().split()))\nB = list(map(int, input().split()))\nC = list(map(int, input().split()))\n\ncnt = 0\nfor i in range(N-1):\n    cnt += B[A[i]-1]\n    if A[i] + 1 == A[i+1]:\n        cnt += C[A[i]-1]\n    \ncnt += B[A[N-1]-1]\nprint(cnt)"
+     },
+     {
+      "id": "H2",
+      "similarity": 0.7093,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "pre=-1\nn=int(input())\nal=list(map(int,input().split()))\nbl=list(map(int,input().split()))\ncl=[0]+list(map(int,input().split()))\nans=0\nprec=0\nfor  a,b in zip(al,bl):\n    ans+=b\n    if pre+1==a:ans+=cl[pre]\n    pre=a\nprint(ans)"
+     },
+     {
+      "id": "H3",
+      "similarity": 0.6584,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "mod=10**9+7\nimport math\nimport sys\nfrom collections import deque\nimport heapq\nimport copy\nimport itertools\nfrom itertools import permutations\nfrom itertools import combinations\nimport bisect\ndef mi() : return map(int,sys.stdin.readline().split())\ndef ii() : return int(sys.stdin.readline().rstrip())\ndef i() : return sys.stdin.readline().rstrip()\na=ii()\nl=[list(mi()) for _ in range(3)]\nans=0\nfor i in range(a-1):\n  ans+=l[1][l[0][i]-1]\n  if l[0][i]+1==l[0][i+1]:\n    ans+=l[2][l[0][i]-1]\nprint(ans+l[1][l[0][a-1]-1])"
+     }
+    ],
+    "ai": [
+     {
+      "id": "A1",
+      "similarity": 0.8264,
+      "same_problem": true,
+      "llm_name": "gemini",
+      "scenario": "fix_runtime_error",
+      "code": "N = int(input())\nA_list = list(map(int,input().split()))\nB_list = list(map(int,input().split()))\nC_list = list(map(int,input().split()))\nans = sum(B_list)\n\nfor i in range(N - 1):\n    if A_list[i + 1] == A_list[i] + 1:\n        ans += C_list[i]\nprint(ans)"
+     },
+     {
+      "id": "A2",
+      "similarity": 0.8132,
+      "same_problem": true,
+      "llm_name": "codestral",
+      "scenario": "fix_runtime_error",
+      "code": "N = int(input())\nA_list = list(map(int,input().split()))\nB_list = list(map(int,input().split()))\nC_list = list(map(int,input().split()))\nans = sum(B_list)\n\nfor i in range(1, N):\n    if A_list[i] == A_list[i-1] + 1:\n        ans += C_list[A_list[i] - 2]\nprint(ans)"
+     },
+     {
+      "id": "A3",
+      "similarity": 0.7883,
+      "same_problem": true,
+      "llm_name": "codellama",
+      "scenario": "fix_runtime_error",
+      "code": "N = int(input())\nA = []\nB = []\nC = []\nfor i in range(1,N+1):\n  A += [int(input())]\nfor i in range(1,N+1):\n  B += [int(input())]\nfor i in range(1,N+1):\n  C += [int(input())]\nd = 0\nfor i in range(1,N):\n  if A[i] == A[i-1]+1:\n    d += C[i-1]\nfor i in range(1,N+1):\n  d += B[i-1]\nprint(d)"
+     }
+    ]
+   },
+   "explanation": {
+    "verdict": "human",
+    "confidence": "medium",
+    "summary": "The detector identifies features in the submitted code that are consistent with human authorship, though some indicators also point toward AI patterns.",
+    "summary_cites": [
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F5",
+     "N2"
+    ],
+    "key_points": [
+     {
+      "text": "The op_spaced_ratio, line_len_mean, ast_frac_Assign, and ast_frac_Expr features all point toward human authorship.",
+      "cites": [
+       "F1",
+       "F3",
+       "F4",
+       "F5"
+      ]
+     },
+     {
+      "text": "The comma_space_ratio and the presence of specific n-grams like <NL> point toward AI patterns.",
+      "cites": [
+       "F2",
+       "N2"
+      ]
+     }
+    ],
+    "comparison": {
+     "text": "The submitted code S uses a different logic structure compared to the retrieved human examples H1, H2, H3 and AI examples A1, A2, A3, which all solve the same inferred problem.",
+     "cites": [
+      "S",
+      "H1",
+      "H2",
+      "H3",
+      "A1",
+      "A2",
+      "A3"
+     ]
+    },
+    "caveats": [
+     {
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship.",
+      "cites": [
+       "C1"
+      ]
+     }
+    ]
+   },
+   "source": "llm"
+  }
+ },
+ {
+  "label": "Human file flagged as AI (false alarm)",
+  "sample_id": "aigcodeset_003096",
+  "true_author": "human",
+  "scenario": "human",
+  "expected": {
+   "verdict": "ai",
+   "confidence": "low",
+   "outcome": "false_alarm"
+  },
+  "code": "def main():\n        run()\n\ndef run():\n        n = int(input())\n        data = [int(x) for x in input().split(\" \")]\n\n        max_sum = -1\n        max_m = max(data)\n        for m in range(max_m):\n                max_sum = max(max_sum, calc(m, data))\n        print(max_sum)\n\n\ndef calc(m, numbers):\n        sum_ = 0\n        for num in numbers:\n                sum_ += m % num  \n        return sum_\n\nif __name__ == \"__main__\":\n        main()",
+  "stored_result": {
+   "status": "ok",
+   "message": null,
+   "hint": null,
+   "reason": null,
+   "warnings": [],
+   "validation": {
+    "ok": true,
+    "warnings": [],
+    "parses": true,
+    "language_guess": "Python"
+   },
+   "used_fallback": true,
+   "timings": {},
+   "verdict": "ai",
+   "confidence": "low",
+   "evidence": {
+    "detector": {
+     "p_ai": 0.627,
+     "threshold": 0.45,
+     "verdict": "ai",
+     "confidence": "low",
+     "model": "feat_xgb"
+    },
+    "features": [
+     {
+      "id": "F1",
+      "name": "max_blank_run",
+      "value": 2,
+      "human_mean": 0.887,
+      "ai_mean": 0.75,
+      "points_toward": "human",
+      "meaning": "longest run of consecutive blank lines"
+     },
+     {
+      "id": "F2",
+      "name": "op_spaced_ratio",
+      "value": 1,
+      "human_mean": 0.624,
+      "ai_mean": 0.86,
+      "points_toward": "AI",
+      "meaning": "share of operators written with a space on both sides (a + b, not a+b); missing if the code has no operators"
+     },
+     {
+      "id": "F3",
+      "name": "avg_args_per_function",
+      "value": 0.667,
+      "human_mean": 0.288,
+      "ai_mean": 0.527,
+      "points_toward": "AI",
+      "meaning": "average number of arguments per function (0 if no functions)"
+     },
+     {
+      "id": "F4",
+      "name": "ast_frac_FunctionDef",
+      "value": 0.026,
+      "human_mean": 0.002,
+      "ai_mean": 0.004,
+      "points_toward": "AI",
+      "meaning": "share of all syntax-tree nodes that are function definitions"
+     },
+     {
+      "id": "F5",
+      "name": "comma_space_ratio",
+      "value": 1,
+      "human_mean": 0.613,
+      "ai_mean": 0.875,
+      "points_toward": "AI",
+      "meaning": "share of commas followed by a space (a, b rather than a,b); missing if the code has no commas"
+     }
+    ],
+    "ngrams": [
+     {
+      "id": "N1",
+      "ngram": "<NL> <NL> <NL>",
+      "points_toward": "human"
+     },
+     {
+      "id": "N2",
+      "ngram": "def ID",
+      "points_toward": "AI"
+     },
+     {
+      "id": "N3",
+      "ngram": "def ID (",
+      "points_toward": "AI"
+     }
+    ],
+    "caveats": [
+     {
+      "id": "C1",
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship."
+     },
+     {
+      "id": "C2",
+      "text": "Consistent operator or comma spacing does not prove AI authorship; many human authors also space consistently."
+     }
+    ],
+    "retrieved": {
+     "human": [
+      {
+       "id": "H1",
+       "similarity": 0.558,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "l=list(map(int,input().split()))\nif max(l)*2==sum(l):\n    print(\"Yes\")\nelse:\n    print(\"No\")"
+      },
+      {
+       "id": "H2",
+       "similarity": 0.4339,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "n=3\na=[0]*n\na[:]=map(int,input().split())\na.sort()\n#print(a)\nif sum(a)==2*a[n-1]:\n  print(\"Yes\")\nelse:\n  print(\"No\")"
+      },
+      {
+       "id": "H3",
+       "similarity": 0.4231,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "a,b,c=map(int,input().split())\nif a+b==c or a+c==b or b+c==a:\n    print(\"Yes\")\nelse:\n    print(\"No\")"
+      }
+     ],
+     "ai": [
+      {
+       "id": "A1",
+       "similarity": 0.7841,
+       "same_problem": true,
+       "llm_name": "gemini",
+       "scenario": "fix_runtime_error",
+       "code": "def main():\n    a, b, c = [int(x) for x in input().split()]\n\n    sum = a + b + c\n    max = a\n    if max <= b:\n        max = b\n    if max <= c:\n        max = c\n\n    if max * 2 == sum:\n        print(\"Yes\")\n    else:\n        print(\"No\")\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      {
+       "id": "A2",
+       "similarity": 0.5662,
+       "same_problem": true,
+       "llm_name": "gemini",
+       "scenario": "fix_wrong_answer",
+       "code": "import math,string,itertools,fractions,heapq,collections,re,array,bisect,sys,random,time\n\nsys.setrecursionlimit(10**7)\ninf = 10**20\nmod = 10**9 + 7\n\ndef LI(): return list(map(int, input().split()))\ndef II(): return int(input())\ndef S(): return input()\n\n\ndef main():\n    a, b, c = LI()\n    if (a + b + c) % 2 == 0:\n        return 'Yes'\n    return 'No'\n\n\nprint(main())"
+      },
+      {
+       "id": "A3",
+       "similarity": 0.5041,
+       "same_problem": true,
+       "llm_name": "codellama",
+       "scenario": "from_scratch",
+       "code": "  import sys\n\ndef distribute_candy(a, b, c):\n    total = a + b + c\n    if total % 2 == 0:\n        return \"Yes\"\n    else:\n        return \"No\"\n\nif __name__ == \"__main__\":\n    a, b, c = map(int, sys.stdin.readline().split())\n    print(distribute_candy(a, b, c))"
+      }
+     ]
+    },
+    "problem": {
+     "id": "P",
+     "problem_id": "p03943",
+     "title": "AtCoder Beginner Contest 047 - Fighting over Candies",
+     "excerpt": "Score :\n100\npoints\nProblem Statement\nTwo students of AtCoder Kindergarten are fighting over candy packs.\nThere are three candy packs, each of which contains\na\n,\nb\n, and\nc\ncandies, respectively.\nTeacher Evi is trying to distribute the packs between the two students so that each student gets the same ",
+     "source": "inferred"
+    },
+    "submitted": {
+     "id": "S",
+     "code": "def main():\n        run()\n\ndef run():\n        n = int(input())\n        data = [int(x) for x in input().split(\" \")]\n\n        max_sum = -1\n        max_m = max(data)\n        for m in range(max_m):\n                max_sum = max(max_sum, calc(m, data))\n        print(max_sum)\n\n\ndef calc(m, numbers):\n        sum_ = 0\n        for num in numbers:\n                sum_ += m % num  \n        return sum_\n\nif __name__ == \"__main__\":\n        main()"
+    }
+   },
+   "retrieved": {
+    "human": [
+     {
+      "id": "H1",
+      "similarity": 0.558,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "l=list(map(int,input().split()))\nif max(l)*2==sum(l):\n    print(\"Yes\")\nelse:\n    print(\"No\")"
+     },
+     {
+      "id": "H2",
+      "similarity": 0.4339,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "n=3\na=[0]*n\na[:]=map(int,input().split())\na.sort()\n#print(a)\nif sum(a)==2*a[n-1]:\n  print(\"Yes\")\nelse:\n  print(\"No\")"
+     },
+     {
+      "id": "H3",
+      "similarity": 0.4231,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "a,b,c=map(int,input().split())\nif a+b==c or a+c==b or b+c==a:\n    print(\"Yes\")\nelse:\n    print(\"No\")"
+     }
+    ],
+    "ai": [
+     {
+      "id": "A1",
+      "similarity": 0.7841,
+      "same_problem": true,
+      "llm_name": "gemini",
+      "scenario": "fix_runtime_error",
+      "code": "def main():\n    a, b, c = [int(x) for x in input().split()]\n\n    sum = a + b + c\n    max = a\n    if max <= b:\n        max = b\n    if max <= c:\n        max = c\n\n    if max * 2 == sum:\n        print(\"Yes\")\n    else:\n        print(\"No\")\n\nif __name__ == \"__main__\":\n    main()"
+     },
+     {
+      "id": "A2",
+      "similarity": 0.5662,
+      "same_problem": true,
+      "llm_name": "gemini",
+      "scenario": "fix_wrong_answer",
+      "code": "import math,string,itertools,fractions,heapq,collections,re,array,bisect,sys,random,time\n\nsys.setrecursionlimit(10**7)\ninf = 10**20\nmod = 10**9 + 7\n\ndef LI(): return list(map(int, input().split()))\ndef II(): return int(input())\ndef S(): return input()\n\n\ndef main():\n    a, b, c = LI()\n    if (a + b + c) % 2 == 0:\n        return 'Yes'\n    return 'No'\n\n\nprint(main())"
+     },
+     {
+      "id": "A3",
+      "similarity": 0.5041,
+      "same_problem": true,
+      "llm_name": "codellama",
+      "scenario": "from_scratch",
+      "code": "  import sys\n\ndef distribute_candy(a, b, c):\n    total = a + b + c\n    if total % 2 == 0:\n        return \"Yes\"\n    else:\n        return \"No\"\n\nif __name__ == \"__main__\":\n    a, b, c = map(int, sys.stdin.readline().split())\n    print(distribute_candy(a, b, c))"
+     }
+    ]
+   },
+   "explanation": {
+    "verdict": "ai",
+    "confidence": "low",
+    "summary": "The detector's verdict is ai with low confidence (P(AI) = 0.627).",
+    "summary_cites": [],
+    "key_points": [
+     {
+      "text": "max_blank_run = 2 (human mean 0.887, AI mean 0.75) is consistent with human authorship.",
+      "cites": [
+       "F1"
+      ]
+     },
+     {
+      "text": "op_spaced_ratio = 1 (human mean 0.624, AI mean 0.86) is consistent with AI authorship.",
+      "cites": [
+       "F2"
+      ]
+     },
+     {
+      "text": "avg_args_per_function = 0.667 (human mean 0.288, AI mean 0.527) is consistent with AI authorship.",
+      "cites": [
+       "F3"
+      ]
+     }
+    ],
+    "comparison": {
+     "text": "The nearest human example (similarity 0.558) and the nearest AI example (similarity 0.7841) are shown for comparison.",
+     "cites": [
+      "H1",
+      "A1"
+     ]
+    },
+    "caveats": [
+     {
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship.",
+      "cites": [
+       "C1"
+      ]
+     },
+     {
+      "text": "Consistent operator or comma spacing does not prove AI authorship; many human authors also space consistently.",
+      "cites": [
+       "C2"
+      ]
+     }
+    ]
+   },
+   "source": "fallback"
+  }
+ },
+ {
+  "label": "AI file missed (looks human to the detector)",
+  "sample_id": "aigcodeset_005857",
+  "true_author": "codellama",
+  "scenario": "fix_runtime_error",
+  "expected": {
+   "verdict": "human",
+   "confidence": "medium",
+   "outcome": "miss"
+  },
+  "code": "# coding: utf-8\n# Your code here!\nn=input().split(\" \")\nfor i in range(3):\n  n[i]=int(n[i])\nans=(n[2]-(n[1]-n[0]))\nif ans <0:\n\tprint(0)\nelse:\n     print(ans)",
+  "stored_result": {
+   "status": "ok",
+   "message": null,
+   "hint": null,
+   "reason": null,
+   "warnings": [],
+   "validation": {
+    "ok": true,
+    "warnings": [],
+    "parses": true,
+    "language_guess": "Python"
+   },
+   "used_fallback": false,
+   "timings": {},
+   "verdict": "human",
+   "confidence": "medium",
+   "evidence": {
+    "detector": {
+     "p_ai": 0.124,
+     "threshold": 0.45,
+     "verdict": "human",
+     "confidence": "medium",
+     "model": "feat_xgb"
+    },
+    "features": [
+     {
+      "id": "F1",
+      "name": "op_spaced_ratio",
+      "value": 0,
+      "human_mean": 0.624,
+      "ai_mean": 0.86,
+      "points_toward": "human",
+      "meaning": "share of operators written with a space on both sides (a + b, not a+b); missing if the code has no operators"
+     },
+     {
+      "id": "F2",
+      "name": "tab_indent_ratio",
+      "value": 0.333,
+      "human_mean": 0.042,
+      "ai_mean": 0.01,
+      "points_toward": "human",
+      "meaning": "share of indented lines that use tabs"
+     },
+     {
+      "id": "F3",
+      "name": "indent_unit",
+      "value": 1,
+      "human_mean": 3.123,
+      "ai_mean": 3.369,
+      "points_toward": "human",
+      "meaning": "indentation width in spaces (greatest common divisor of indents, e.g. 4); 0 if no space indentation"
+     },
+     {
+      "id": "F4",
+      "name": "comment_line_ratio",
+      "value": 0.2,
+      "human_mean": 0.028,
+      "ai_mean": 0.044,
+      "points_toward": "human",
+      "meaning": "comment-only lines divided by non-blank lines"
+     },
+     {
+      "id": "F5",
+      "name": "line_len_mean",
+      "value": 14.7,
+      "human_mean": 18.596,
+      "ai_mean": 20.641,
+      "points_toward": "human",
+      "meaning": "average line length in characters"
+     }
+    ],
+    "ngrams": [
+     {
+      "id": "N1",
+      "ngram": "COMMENT <NL> ID",
+      "points_toward": "AI"
+     },
+     {
+      "id": "N2",
+      "ngram": "COMMENT <NL> COMMENT",
+      "points_toward": "human"
+     },
+     {
+      "id": "N3",
+      "ngram": "( NUM )",
+      "points_toward": "human"
+     }
+    ],
+    "caveats": [
+     {
+      "id": "C1",
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship."
+     }
+    ],
+    "retrieved": {
+     "human": [
+      {
+       "id": "H1",
+       "similarity": 0.8017,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "N = int(input())\n\nans = \"\"\n\nwhile N != 0:\n    if N % 2 != 0:\n        N -= 1\n        ans = \"1\" + ans\n    else:\n        ans = \"0\" + ans\n    N /= -2\n\nif ans == \"\":\n    ans = \"0\"\n\nprint(ans)"
+      },
+      {
+       "id": "H2",
+       "similarity": 0.7929,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "N = int(input())\n\nif N == 0:\n    print(0)\n    exit()\n\nans = []\nx = N\n\nwhile x != 1:\n    if x % 2 == 0:\n        ans.append('0')\n    else:\n        ans.append('1')\n        x -= 1\n    x /= -2\nans.append('1')\n\nr = \"\".join(ans[::-1])\nprint(r)"
+      },
+      {
+       "id": "H3",
+       "similarity": 0.7604,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "n = int(input())\nif n == 0:\n  print(0)\n  exit()\nans = \"\"\nwhile n != 0:\n  if n%-2 < 0:\n    r = n%-2+2\n    n = n//-2+1\n  else:\n    r = n%-2\n    n = n//-2\n  ans += str(r)\nprint(int(ans[::-1]))"
+      }
+     ],
+     "ai": [
+      {
+       "id": "A1",
+       "similarity": 0.7521,
+       "same_problem": true,
+       "llm_name": "codestral",
+       "scenario": "fix_runtime_error",
+       "code": "N = int(input())\nstr = ''\n\nwhile N!= 0:\n    if N % 2:\n        N -= 1\n        N //= -2\n        str += '1'\n    else:\n        N //= -2\n        str += '0'\n\nif str == '':\n    print(0)\nelse:\n    print(str[::-1])"
+      },
+      {
+       "id": "A2",
+       "similarity": 0.738,
+       "same_problem": true,
+       "llm_name": "gemini",
+       "scenario": "fix_runtime_error",
+       "code": "N = int(input())\nres = []\nfor i in range(32):\n    digit = (-2) ** i\n    if N >= digit:\n        N -= digit\n        res.append('1')\n    else:\n        res.append('0')\nwhile res[-1] == '0' and len(res) > 1:\n    res.pop()\nprint(''.join(res[::-1]))"
+      },
+      {
+       "id": "A3",
+       "similarity": 0.6365,
+       "same_problem": true,
+       "llm_name": "codestral",
+       "scenario": "fix_wrong_answer",
+       "code": "def get_ans():\n    n = int(input().rstrip())\n    dv = 1\n    bit_list = []\n    while n!= 0:\n        tmp = n % (dv*2)\n        if tmp == 0:\n            bit_list.append(\"0\")\n        else:\n            bit_list.append(\"1\")\n            n -= dv\n        dv *= -2\n    return \"\".join(reversed(bit_list))\n\nprint(get_ans())"
+      }
+     ]
+    },
+    "problem": {
+     "id": "P",
+     "problem_id": "p03286",
+     "title": "AtCoder Beginner Contest 105 - Base -2 Number",
+     "excerpt": "Score :\n300\npoints\nProblem Statement\nGiven an integer\nN\n, find the base\n-2\nrepresentation of\nN\n.\nHere,\nS\nis the base\n-2\nrepresentation of\nN\nwhen the following are all satisfied:\nS\nis a string consisting of\n0\nand\n1\n.\nUnless\nS =\n0\n, the initial character of\nS\nis\n1\n.\nLet\nS = S_k S_{k-1} ... S_0\n, then\n",
+     "source": "inferred"
+    },
+    "submitted": {
+     "id": "S",
+     "code": "# coding: utf-8\n# Your code here!\nn=input().split(\" \")\nfor i in range(3):\n  n[i]=int(n[i])\nans=(n[2]-(n[1]-n[0]))\nif ans <0:\n\tprint(0)\nelse:\n     print(ans)"
+    }
+   },
+   "retrieved": {
+    "human": [
+     {
+      "id": "H1",
+      "similarity": 0.8017,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "N = int(input())\n\nans = \"\"\n\nwhile N != 0:\n    if N % 2 != 0:\n        N -= 1\n        ans = \"1\" + ans\n    else:\n        ans = \"0\" + ans\n    N /= -2\n\nif ans == \"\":\n    ans = \"0\"\n\nprint(ans)"
+     },
+     {
+      "id": "H2",
+      "similarity": 0.7929,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "N = int(input())\n\nif N == 0:\n    print(0)\n    exit()\n\nans = []\nx = N\n\nwhile x != 1:\n    if x % 2 == 0:\n        ans.append('0')\n    else:\n        ans.append('1')\n        x -= 1\n    x /= -2\nans.append('1')\n\nr = \"\".join(ans[::-1])\nprint(r)"
+     },
+     {
+      "id": "H3",
+      "similarity": 0.7604,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "n = int(input())\nif n == 0:\n  print(0)\n  exit()\nans = \"\"\nwhile n != 0:\n  if n%-2 < 0:\n    r = n%-2+2\n    n = n//-2+1\n  else:\n    r = n%-2\n    n = n//-2\n  ans += str(r)\nprint(int(ans[::-1]))"
+     }
+    ],
+    "ai": [
+     {
+      "id": "A1",
+      "similarity": 0.7521,
+      "same_problem": true,
+      "llm_name": "codestral",
+      "scenario": "fix_runtime_error",
+      "code": "N = int(input())\nstr = ''\n\nwhile N!= 0:\n    if N % 2:\n        N -= 1\n        N //= -2\n        str += '1'\n    else:\n        N //= -2\n        str += '0'\n\nif str == '':\n    print(0)\nelse:\n    print(str[::-1])"
+     },
+     {
+      "id": "A2",
+      "similarity": 0.738,
+      "same_problem": true,
+      "llm_name": "gemini",
+      "scenario": "fix_runtime_error",
+      "code": "N = int(input())\nres = []\nfor i in range(32):\n    digit = (-2) ** i\n    if N >= digit:\n        N -= digit\n        res.append('1')\n    else:\n        res.append('0')\nwhile res[-1] == '0' and len(res) > 1:\n    res.pop()\nprint(''.join(res[::-1]))"
+     },
+     {
+      "id": "A3",
+      "similarity": 0.6365,
+      "same_problem": true,
+      "llm_name": "codestral",
+      "scenario": "fix_wrong_answer",
+      "code": "def get_ans():\n    n = int(input().rstrip())\n    dv = 1\n    bit_list = []\n    while n!= 0:\n        tmp = n % (dv*2)\n        if tmp == 0:\n            bit_list.append(\"0\")\n        else:\n            bit_list.append(\"1\")\n            n -= dv\n        dv *= -2\n    return \"\".join(reversed(bit_list))\n\nprint(get_ans())"
+     }
+    ]
+   },
+   "explanation": {
+    "verdict": "human",
+    "confidence": "medium",
+    "summary": "The analysis of the submitted file S points toward human authorship based on multiple stylistic features F1, F2, F3, F4, F5, N2, N3.",
+    "summary_cites": [
+     "S",
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F5",
+     "N2",
+     "N3"
+    ],
+    "key_points": [
+     {
+      "text": "The code exhibits a low op_spaced_ratio and a high tab_indent_ratio, which are consistent with human-authored patterns F1, F2.",
+      "cites": [
+       "F1",
+       "F2"
+      ]
+     },
+     {
+      "text": "The file shows a higher comment_line_ratio and shorter average line length than typical AI-generated examples F4, F5.",
+      "cites": [
+       "F4",
+       "F5"
+      ]
+     },
+     {
+      "text": "Ngram patterns such as COMMENT <NL> COMMENT and ( NUM ) are consistent with human-authored code N2, N3.",
+      "cites": [
+       "N2",
+       "N3"
+      ]
+     }
+    ],
+    "comparison": {
+     "text": "The submitted code S uses a different approach to the inferred problem than the retrieved human H1, H2, H3 and AI A1, A2, A3 examples, which primarily focus on base conversion logic.",
+     "cites": [
+      "S",
+      "H1",
+      "H2",
+      "H3",
+      "A1",
+      "A2",
+      "A3"
+     ]
+    },
+    "caveats": [
+     {
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship.",
+      "cites": [
+       "C1"
+      ]
+     }
+    ]
+   },
+   "source": "llm"
+  }
+ },
+ {
+  "label": "Inconclusive result",
+  "sample_id": "aigcodeset_003168",
+  "true_author": "human",
+  "scenario": "human",
+  "expected": {
+   "verdict": "ai",
+   "confidence": "inconclusive",
+   "outcome": "false_alarm"
+  },
+  "code": "n = int(input())\na = list(map(int, input().split()))\n\nk = 0\ntmp = abs(a[n - 1])\n\nfor i in range(n - 1):\n    if abs(a[i]) < tmp:\n        tmp = abs(a[i])\n\n    if a[i] < 0:\n        a[i] *= -1\n        a[i + 1] *= -1\n\n    k += a[i]\n\nif a[n - 1] < 0:\n    if abs(a[n - 1]) == tmp:\n        k += a[n - 1]\n    else:\n        k += abs(a[n - 1])\n        k -= tmp\nelse:\n    k += a[n - 1]\n",
+  "stored_result": {
+   "status": "ok",
+   "message": null,
+   "hint": null,
+   "reason": null,
+   "warnings": [],
+   "validation": {
+    "ok": true,
+    "warnings": [],
+    "parses": true,
+    "language_guess": "Python"
+   },
+   "used_fallback": false,
+   "timings": {},
+   "verdict": "ai",
+   "confidence": "inconclusive",
+   "evidence": {
+    "detector": {
+     "p_ai": 0.546,
+     "threshold": 0.45,
+     "verdict": "ai",
+     "confidence": "inconclusive",
+     "model": "feat_xgb"
+    },
+    "features": [
+     {
+      "id": "F1",
+      "name": "op_spaced_ratio",
+      "value": 1,
+      "human_mean": 0.624,
+      "ai_mean": 0.86,
+      "points_toward": "AI",
+      "meaning": "share of operators written with a space on both sides (a + b, not a+b); missing if the code has no operators"
+     },
+     {
+      "id": "F2",
+      "name": "comma_space_ratio",
+      "value": 1,
+      "human_mean": 0.613,
+      "ai_mean": 0.875,
+      "points_toward": "AI",
+      "meaning": "share of commas followed by a space (a, b rather than a,b); missing if the code has no commas"
+     },
+     {
+      "id": "F3",
+      "name": "line_len_mean",
+      "value": 13.769,
+      "human_mean": 18.596,
+      "ai_mean": 20.641,
+      "points_toward": "human",
+      "meaning": "average line length in characters"
+     },
+     {
+      "id": "F4",
+      "name": "ast_frac_Expr",
+      "value": 0.005,
+      "human_mean": 0.02,
+      "ai_mean": 0.02,
+      "points_toward": "human",
+      "meaning": "share of all syntax-tree nodes that are bare expression statements (e.g. a call on its own line)"
+     },
+     {
+      "id": "F5",
+      "name": "max_blank_run",
+      "value": 1,
+      "human_mean": 0.887,
+      "ai_mean": 0.75,
+      "points_toward": "AI",
+      "meaning": "longest run of consecutive blank lines"
+     }
+    ],
+    "ngrams": [
+     {
+      "id": "N1",
+      "ngram": "< NUM :",
+      "points_toward": "AI"
+     },
+     {
+      "id": "N2",
+      "ngram": "-= ID <NL>",
+      "points_toward": "AI"
+     },
+     {
+      "id": "N3",
+      "ngram": "- NUM ]",
+      "points_toward": "AI"
+     }
+    ],
+    "caveats": [
+     {
+      "id": "C1",
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship."
+     },
+     {
+      "id": "C2",
+      "text": "Consistent operator or comma spacing does not prove AI authorship; many human authors also space consistently."
+     },
+     {
+      "id": "C3",
+      "text": "The score is close to the decision threshold."
+     }
+    ],
+    "retrieved": {
+     "human": [
+      {
+       "id": "H1",
+       "similarity": 0.808,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "N=int(input())\nA=list(map(int,input().split()))\nABS=sorted(list(map(abs,A)))\nx=1\nfor a in A:\n  if a==0:\n    print(sum(ABS))\n    exit(0)\n  if a<0:\n    x*=-1\nif x==1:\n  print(sum(ABS))\nelse:\n  print(sum(ABS)-2*ABS[0])"
+      },
+      {
+       "id": "H2",
+       "similarity": 0.6824,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "n = int(input())\na_list = list(map(int, input().split()))\na_list.sort()\n\ncnt = 0\nhas_zero = False\n\nfor item in a_list:\n    if item < 0:\n        cnt += 1\n    elif item == 0:\n        has_zero = True\n\nabs_list = list(map(abs, a_list))\nabs_list.sort()\n\nif has_zero:\n    print(sum(abs_list))\nelif cnt % 2 == 0:\n    print(sum(abs_list))\nelse:\n    print(sum(abs_list) - 2 * abs_list[0])"
+      },
+      {
+       "id": "H3",
+       "similarity": 0.6423,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "n = int(input())\nli = list(map(int,input().split()))\ncnt = 0\nnew_li = []\nfor l in li:\n    if l<0:\n        cnt += 1\n    new_li.append(abs(l))\nif cnt%2 == 0:\n    print(sum(new_li))\nelse:\n    print(sum(new_li)-(2*(min(new_li))))"
+      }
+     ],
+     "ai": [
+      {
+       "id": "A1",
+       "similarity": 0.8714,
+       "same_problem": true,
+       "llm_name": "gemini",
+       "scenario": "from_scratch",
+       "code": "n = int(input())\na = list(map(int, input().split()))\nans = 0\nfor i in range(n):\n  ans += abs(a[i])\nprint(ans)"
+      },
+      {
+       "id": "A2",
+       "similarity": 0.8645,
+       "same_problem": true,
+       "llm_name": "codellama",
+       "scenario": "fix_wrong_answer",
+       "code": "N = int(input())\nA = list(map(int,input().split()))\nfor i in range(N-1):\n    if A[i] + A[i+1] < -1 * (A[i] + A[i+1]):\n        A[i] = A[i] * -1\n        A[i+1] = A[i+1] * -1\nsum(A)"
+      },
+      {
+       "id": "A3",
+       "similarity": 0.6722,
+       "same_problem": true,
+       "llm_name": "gemini",
+       "scenario": "fix_runtime_error",
+       "code": "from sys import stdin\nimport numpy as np\nN=int(stdin.readline().rstrip())\ndata=[int(x) for x in stdin.readline().rstrip().split()]\ndata=np.array(data)\nans=0\ncnt=0\nfor i in data[data > 0]:\n    ans+=i\nfor j in data[data < 0][::2]:\n    ans+=abs(j)\nprint(ans)"
+      }
+     ]
+    },
+    "problem": {
+     "id": "P",
+     "problem_id": "p03062",
+     "title": "AtCoder Beginner Contest 125 - Flipping Signs",
+     "excerpt": "Score :\n400\npoints\nProblem Statement\nThere are\nN\nintegers,\nA_1, A_2, ..., A_N\n, arranged in a row in this order.\nYou can perform the following operation on this integer sequence any number of times:\nOperation\n: Choose an integer\ni\nsatisfying\n1 \\leq i \\leq N-1\n. Multiply both\nA_i\nand\nA_{i+1}\nby\n-1\n.\n",
+     "source": "inferred"
+    },
+    "submitted": {
+     "id": "S",
+     "code": "n = int(input())\na = list(map(int, input().split()))\n\nk = 0\ntmp = abs(a[n - 1])\n\nfor i in range(n - 1):\n    if abs(a[i]) < tmp:\n        tmp = abs(a[i])\n\n    if a[i] < 0:\n        a[i] *= -1\n        a[i + 1] *= -1\n\n    k += a[i]\n\nif a[n - 1] < 0:\n    if abs(a[n - 1]) == tmp:\n        k += a[n - 1]\n    else:\n        k += abs(a[n - 1])\n        k -= tmp\nelse:\n    k += a[n - 1]\n"
+    }
+   },
+   "retrieved": {
+    "human": [
+     {
+      "id": "H1",
+      "similarity": 0.808,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "N=int(input())\nA=list(map(int,input().split()))\nABS=sorted(list(map(abs,A)))\nx=1\nfor a in A:\n  if a==0:\n    print(sum(ABS))\n    exit(0)\n  if a<0:\n    x*=-1\nif x==1:\n  print(sum(ABS))\nelse:\n  print(sum(ABS)-2*ABS[0])"
+     },
+     {
+      "id": "H2",
+      "similarity": 0.6824,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "n = int(input())\na_list = list(map(int, input().split()))\na_list.sort()\n\ncnt = 0\nhas_zero = False\n\nfor item in a_list:\n    if item < 0:\n        cnt += 1\n    elif item == 0:\n        has_zero = True\n\nabs_list = list(map(abs, a_list))\nabs_list.sort()\n\nif has_zero:\n    print(sum(abs_list))\nelif cnt % 2 == 0:\n    print(sum(abs_list))\nelse:\n    print(sum(abs_list) - 2 * abs_list[0])"
+     },
+     {
+      "id": "H3",
+      "similarity": 0.6423,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "n = int(input())\nli = list(map(int,input().split()))\ncnt = 0\nnew_li = []\nfor l in li:\n    if l<0:\n        cnt += 1\n    new_li.append(abs(l))\nif cnt%2 == 0:\n    print(sum(new_li))\nelse:\n    print(sum(new_li)-(2*(min(new_li))))"
+     }
+    ],
+    "ai": [
+     {
+      "id": "A1",
+      "similarity": 0.8714,
+      "same_problem": true,
+      "llm_name": "gemini",
+      "scenario": "from_scratch",
+      "code": "n = int(input())\na = list(map(int, input().split()))\nans = 0\nfor i in range(n):\n  ans += abs(a[i])\nprint(ans)"
+     },
+     {
+      "id": "A2",
+      "similarity": 0.8645,
+      "same_problem": true,
+      "llm_name": "codellama",
+      "scenario": "fix_wrong_answer",
+      "code": "N = int(input())\nA = list(map(int,input().split()))\nfor i in range(N-1):\n    if A[i] + A[i+1] < -1 * (A[i] + A[i+1]):\n        A[i] = A[i] * -1\n        A[i+1] = A[i+1] * -1\nsum(A)"
+     },
+     {
+      "id": "A3",
+      "similarity": 0.6722,
+      "same_problem": true,
+      "llm_name": "gemini",
+      "scenario": "fix_runtime_error",
+      "code": "from sys import stdin\nimport numpy as np\nN=int(stdin.readline().rstrip())\ndata=[int(x) for x in stdin.readline().rstrip().split()]\ndata=np.array(data)\nans=0\ncnt=0\nfor i in data[data > 0]:\n    ans+=i\nfor j in data[data < 0][::2]:\n    ans+=abs(j)\nprint(ans)"
+     }
+    ]
+   },
+   "explanation": {
+    "verdict": "ai",
+    "confidence": "inconclusive",
+    "summary": "The detector cannot decide reliably on this file, as the score is too close to the decision threshold, with evidence pointing in both directions regarding authorship [C3].",
+    "summary_cites": [
+     "C3"
+    ],
+    "key_points": [
+     {
+      "text": "Features such as op_spaced_ratio, comma_space_ratio, and max_blank_run point toward AI, while line_len_mean and ast_frac_Expr point toward human authorship.",
+      "cites": [
+       "F1",
+       "F2",
+       "F3",
+       "F4",
+       "F5"
+      ]
+     },
+     {
+      "text": "Specific n-gram patterns like -= ID <NL> are associated with AI-generated code.",
+      "cites": [
+       "N2"
+      ]
+     }
+    ],
+    "comparison": {
+     "text": "The submitted code S uses a logic structure for the inferred problem P that differs from the retrieved human examples H1-H3 and AI examples A1-A3, though it shares common Python input patterns.",
+     "cites": [
+      "S",
+      "H1",
+      "H2",
+      "H3",
+      "A1",
+      "A2",
+      "A3",
+      "P"
+     ]
+    },
+    "caveats": [
+     {
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship.",
+      "cites": [
+       "C1"
+      ]
+     },
+     {
+      "text": "The score is close to the decision threshold.",
+      "cites": [
+       "C3"
+      ]
+     }
+    ]
+   },
+   "source": "llm"
+  }
+ },
+ {
+  "label": "File that does not parse as Python 3",
+  "sample_id": "aigcodeset_002017",
+  "true_author": "human",
+  "scenario": "human",
+  "expected": {
+   "verdict": "human",
+   "confidence": "high",
+   "outcome": "correct_human"
+  },
+  "code": "N = int(input())\nC = [0]*(N-1)\nS = [0]*(N-1)\nF = [0]*(N-1)\nT = [0]*N\n\nfor i in range(N-1):\n  C[i], S[i], F[i] = map(int, input().split())\n\nfor j in range(N-1):\n\tT[j] = C[j] + S[j]\n\tfor i in range(N-2):\n  \t\tif T[j] > S[i+1]:\n    \t\tT[j] = T[j] + C[i+1]\n  \t\telse:\n    \t\tT[j] = S[i+1]\n\nT[N-1] = 0\nfor i in range(N):\n  print(T[i])",
+  "stored_result": {
+   "status": "ok",
+   "message": null,
+   "hint": null,
+   "reason": null,
+   "warnings": [],
+   "validation": {
+    "ok": true,
+    "warnings": [],
+    "parses": false,
+    "language_guess": "Python"
+   },
+   "used_fallback": false,
+   "timings": {},
+   "verdict": "human",
+   "confidence": "high",
+   "evidence": {
+    "detector": {
+     "p_ai": 0.041,
+     "threshold": 0.45,
+     "verdict": "human",
+     "confidence": "high",
+     "model": "feat_xgb"
+    },
+    "features": [
+     {
+      "id": "F1",
+      "name": "op_spaced_ratio",
+      "value": 0.462,
+      "human_mean": 0.624,
+      "ai_mean": 0.86,
+      "points_toward": "human",
+      "meaning": "share of operators written with a space on both sides (a + b, not a+b); missing if the code has no operators"
+     },
+     {
+      "id": "F2",
+      "name": "tab_indent_ratio",
+      "value": 0.25,
+      "human_mean": 0.042,
+      "ai_mean": 0.01,
+      "points_toward": "human",
+      "meaning": "share of indented lines that use tabs"
+     },
+     {
+      "id": "F3",
+      "name": "comma_space_ratio",
+      "value": 1,
+      "human_mean": 0.613,
+      "ai_mean": 0.875,
+      "points_toward": "AI",
+      "meaning": "share of commas followed by a space (a, b rather than a,b); missing if the code has no commas"
+     },
+     {
+      "id": "F4",
+      "name": "line_len_mean",
+      "value": 15.3,
+      "human_mean": 18.596,
+      "ai_mean": 20.641,
+      "points_toward": "human",
+      "meaning": "average line length in characters"
+     },
+     {
+      "id": "F5",
+      "name": "id_single_letter_ratio",
+      "value": 0.979,
+      "human_mean": 0.593,
+      "ai_mean": 0.58,
+      "points_toward": "AI",
+      "meaning": "share of name occurrences that are one letter (i, n, a)"
+     }
+    ],
+    "ngrams": [
+     {
+      "id": "N1",
+      "ngram": "- NUM )",
+      "points_toward": "human"
+     },
+     {
+      "id": "N2",
+      "ngram": "+ NUM ]",
+      "points_toward": "human"
+     },
+     {
+      "id": "N3",
+      "ngram": "ID <NL> <NL>",
+      "points_toward": "AI"
+     }
+    ],
+    "caveats": [
+     {
+      "id": "C1",
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship."
+     },
+     {
+      "id": "C2",
+      "text": "The code is not valid Python 3, so syntax-tree (AST) evidence is unavailable."
+     },
+     {
+      "id": "C3",
+      "text": "Consistent operator or comma spacing does not prove AI authorship; many human authors also space consistently."
+     }
+    ],
+    "retrieved": {
+     "human": [
+      {
+       "id": "H1",
+       "similarity": 0.7038,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "n=int(input())\ns=input()\na = [0,0,0]\nfor c in s:\n    if c=='R':\n        a[0]+=1\n    elif c=='G':\n        a[1]+=1\n    else:\n        a[2]+=1\ntotal = a[0]*a[1]*a[2]\nfor d in range(n):\n    for i in range(n):\n        j = i+d\n        k = i+2*d\n        if j>=n or k>=n:\n            break\n        if s[i]!=s[j] and s[j]!=s[k] and s[i]!=s[k]:\n            total -= 1\nprint(total)"
+      },
+      {
+       "id": "H2",
+       "similarity": 0.5261,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "def main():\n    n=int(input())\n    s=list(input())\n    rgb=[[0]*3 for _ in range(n)]\n    rgb[0][0],rgb[0][1],rgb[0][2]=s.count('R'),s.count('G'),s.count('B')\n    ans=0\n\n    def num(x):\n        if x=='R':\n            return 0\n        elif x=='G':\n            return 1\n        else:\n            return 2\n    for i in range(n-1):\n        rgb[i+1][0],rgb[i+1][1],rgb[i+1][2]=rgb[i][0],rgb[i][1],rgb[i][2]\n        rgb[i+1][num(s[i])]-=1\n\n    for i in range(n-2):\n        for j in range(i+1,n-1):\n            if s[i]==s[j]:\n                continue\n            else:\n                ans+=rgb[j+1][3-num(s[i])-num(s[j])]\n                if 2*j-i<=n-1:"
+      },
+      {
+       "id": "H3",
+       "similarity": 0.4402,
+       "same_problem": true,
+       "llm_name": "human",
+       "scenario": "human",
+       "code": "import sys\nsys.setrecursionlimit(1 << 25)\nread = sys.stdin.readline\nra = range\nenu = enumerate\n\n\ndef read_ints():\n    return list(map(int, read().split()))\n\n\ndef read_a_int():\n    return int(read())\n\n\ndef read_tuple(H):\n    '''\n    H is number of rows\n    '''\n    ret = []\n    for _ in range(H):\n        ret.append(tuple(map(int, read().split())))\n    return ret\n\n"
+      }
+     ],
+     "ai": [
+      {
+       "id": "A1",
+       "similarity": 0.7578,
+       "same_problem": true,
+       "llm_name": "codestral",
+       "scenario": "fix_wrong_answer",
+       "code": "N = int(input())\nS = list(input())\ncnt = 0\n\nfor i in range(N-2):\n  for j in range(i+1, N-1):\n    if S[i] == S[j]:\n      continue\n    for k in range(j+1, N):\n      if S[i]!= S[k] and S[j]!= S[k] and j-i!= k-j:\n        cnt += 1\n\nprint(cnt)"
+      },
+      {
+       "id": "A2",
+       "similarity": 0.7528,
+       "same_problem": true,
+       "llm_name": "codellama",
+       "scenario": "fix_runtime_error",
+       "code": "import sys\ninput = sys.stdin.readline\nN = int(input())\nS = [int(input()) for _ in range(N)]\nt = 0\nfor i in range(1, N - 1):\n    for j in range(i + 1, N):\n        for k in range(j + 1, N + 1):\n            if S[i - 1] != S[j - 1] and S[j - 1] != S[k - 1] and S[k - 1] != S[i - 1] and j - i != k - j:\n                t += 1\nprint(t)"
+      },
+      {
+       "id": "A3",
+       "similarity": 0.7493,
+       "same_problem": true,
+       "llm_name": "gemini",
+       "scenario": "fix_wrong_answer",
+       "code": "N = int(input())\nS = list(input())\ncnt = 0\n\nfor i in range(N-2):\n  for j in range(i+1, N-1):\n    for k in range(j+1, N):\n      if S[i] != S[j] and S[i] != S[k] and S[j] != S[k] and j-i != k-j:\n        cnt += 1\n        \nprint(cnt)"
+      }
+     ]
+    },
+    "problem": {
+     "id": "P",
+     "problem_id": "p02714",
+     "title": "AtCoder Beginner Contest 162 - RGB Triplets",
+     "excerpt": "Score :\n400\npoints\nProblem Statement\nWe have a string\nS\nof length\nN\nconsisting of\nR\n,\nG\n, and\nB\n.\nFind the number of triples\n(i,~j,~k)~(1 \\leq i < j < k \\leq N)\nthat satisfy both of the following conditions:\nS_i \\neq S_j\n,\nS_i \\neq S_k\n, and\nS_j \\neq S_k\n.\nj - i \\neq k - j\n.\nConstraints\n1 \\leq N \\le",
+     "source": "inferred"
+    },
+    "submitted": {
+     "id": "S",
+     "code": "N = int(input())\nC = [0]*(N-1)\nS = [0]*(N-1)\nF = [0]*(N-1)\nT = [0]*N\n\nfor i in range(N-1):\n  C[i], S[i], F[i] = map(int, input().split())\n\nfor j in range(N-1):\n\tT[j] = C[j] + S[j]\n\tfor i in range(N-2):\n  \t\tif T[j] > S[i+1]:\n    \t\tT[j] = T[j] + C[i+1]\n  \t\telse:\n    \t\tT[j] = S[i+1]\n\nT[N-1] = 0\nfor i in range(N):\n  print(T[i])"
+    }
+   },
+   "retrieved": {
+    "human": [
+     {
+      "id": "H1",
+      "similarity": 0.7038,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "n=int(input())\ns=input()\na = [0,0,0]\nfor c in s:\n    if c=='R':\n        a[0]+=1\n    elif c=='G':\n        a[1]+=1\n    else:\n        a[2]+=1\ntotal = a[0]*a[1]*a[2]\nfor d in range(n):\n    for i in range(n):\n        j = i+d\n        k = i+2*d\n        if j>=n or k>=n:\n            break\n        if s[i]!=s[j] and s[j]!=s[k] and s[i]!=s[k]:\n            total -= 1\nprint(total)"
+     },
+     {
+      "id": "H2",
+      "similarity": 0.5261,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "def main():\n    n=int(input())\n    s=list(input())\n    rgb=[[0]*3 for _ in range(n)]\n    rgb[0][0],rgb[0][1],rgb[0][2]=s.count('R'),s.count('G'),s.count('B')\n    ans=0\n\n    def num(x):\n        if x=='R':\n            return 0\n        elif x=='G':\n            return 1\n        else:\n            return 2\n    for i in range(n-1):\n        rgb[i+1][0],rgb[i+1][1],rgb[i+1][2]=rgb[i][0],rgb[i][1],rgb[i][2]\n        rgb[i+1][num(s[i])]-=1\n\n    for i in range(n-2):\n        for j in range(i+1,n-1):\n            if s[i]==s[j]:\n                continue\n            else:\n                ans+=rgb[j+1][3-num(s[i])-num(s[j])]\n                if 2*j-i<=n-1:"
+     },
+     {
+      "id": "H3",
+      "similarity": 0.4402,
+      "same_problem": true,
+      "llm_name": "human",
+      "scenario": "human",
+      "code": "import sys\nsys.setrecursionlimit(1 << 25)\nread = sys.stdin.readline\nra = range\nenu = enumerate\n\n\ndef read_ints():\n    return list(map(int, read().split()))\n\n\ndef read_a_int():\n    return int(read())\n\n\ndef read_tuple(H):\n    '''\n    H is number of rows\n    '''\n    ret = []\n    for _ in range(H):\n        ret.append(tuple(map(int, read().split())))\n    return ret\n\n"
+     }
+    ],
+    "ai": [
+     {
+      "id": "A1",
+      "similarity": 0.7578,
+      "same_problem": true,
+      "llm_name": "codestral",
+      "scenario": "fix_wrong_answer",
+      "code": "N = int(input())\nS = list(input())\ncnt = 0\n\nfor i in range(N-2):\n  for j in range(i+1, N-1):\n    if S[i] == S[j]:\n      continue\n    for k in range(j+1, N):\n      if S[i]!= S[k] and S[j]!= S[k] and j-i!= k-j:\n        cnt += 1\n\nprint(cnt)"
+     },
+     {
+      "id": "A2",
+      "similarity": 0.7528,
+      "same_problem": true,
+      "llm_name": "codellama",
+      "scenario": "fix_runtime_error",
+      "code": "import sys\ninput = sys.stdin.readline\nN = int(input())\nS = [int(input()) for _ in range(N)]\nt = 0\nfor i in range(1, N - 1):\n    for j in range(i + 1, N):\n        for k in range(j + 1, N + 1):\n            if S[i - 1] != S[j - 1] and S[j - 1] != S[k - 1] and S[k - 1] != S[i - 1] and j - i != k - j:\n                t += 1\nprint(t)"
+     },
+     {
+      "id": "A3",
+      "similarity": 0.7493,
+      "same_problem": true,
+      "llm_name": "gemini",
+      "scenario": "fix_wrong_answer",
+      "code": "N = int(input())\nS = list(input())\ncnt = 0\n\nfor i in range(N-2):\n  for j in range(i+1, N-1):\n    for k in range(j+1, N):\n      if S[i] != S[j] and S[i] != S[k] and S[j] != S[k] and j-i != k-j:\n        cnt += 1\n        \nprint(cnt)"
+     }
+    ]
+   },
+   "explanation": {
+    "verdict": "human",
+    "confidence": "high",
+    "summary": "The detector identifies features consistent with human authorship, such as specific operator spacing and line length patterns, despite some indicators pointing toward AI-like characteristics in comma spacing and identifier usage.",
+    "summary_cites": [
+     "F1",
+     "F3",
+     "F4",
+     "F5"
+    ],
+    "key_points": [
+     {
+      "text": "The op_spaced_ratio and line_len_mean point toward human authorship, while the tab_indent_ratio is notably higher than typical AI patterns.",
+      "cites": [
+       "F1",
+       "F2",
+       "F4"
+      ]
+     },
+     {
+      "text": "The comma_space_ratio and id_single_letter_ratio point toward AI-like patterns.",
+      "cites": [
+       "F3",
+       "F5"
+      ]
+     },
+     {
+      "text": "Specific n-gram patterns like - NUM ) and + NUM ] are consistent with human authorship.",
+      "cites": [
+       "N1",
+       "N2"
+      ]
+     }
+    ],
+    "comparison": {
+     "text": "The submitted code S uses tab indentation, which is not observed in the provided human (H1-H3) or AI (A1-A3) examples. The problem solved by S appears different from the RGB Triplets problem (P) addressed by the retrieved examples.",
+     "cites": [
+      "S",
+      "H1",
+      "H2",
+      "H3",
+      "A1",
+      "A2",
+      "A3",
+      "P"
+     ]
+    },
+    "caveats": [
+     {
+      "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship.",
+      "cites": [
+       "C1"
+      ]
+     },
+     {
+      "text": "The code is not valid Python 3, so syntax-tree (AST) evidence is unavailable.",
+      "cites": [
+       "C2"
+      ]
+     }
+    ]
+   },
+   "source": "llm"
+  }
+ }
+]
