@@ -8,16 +8,16 @@ The page calls ONE function, analyze(code, problem_text=None, share=False) from 
 and never calls the detector, retrieval or the LLM directly (Phase 6 shared rule 2).
 
 Offline fallback: if the pipeline cannot be loaded or returns an error, and the submitted code is one
-of the example files in data/demo/examples.json, the page shows that file's stored Phase 5 result and
-says so clearly. Set WWI_OFFLINE=1 to force this mode (for example to rehearse the demo without network).
+of the example files in data/demo/examples.json, the page shows that file's stored result and says so.
+Set WWI_OFFLINE=1 to force this mode (for example to rehearse the demo without network).
 """
 from __future__ import annotations
 
-import csv
 import html
 import json
 import math
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -30,24 +30,30 @@ if str(SRC) not in sys.path:
 
 EXAMPLES_PATH = ROOT / "data" / "demo" / "examples.json"
 LIMITS_PATH = ROOT / "assets" / "limits.md"
-BANDS_PATH = ROOT / "results" / "phase45" / "confidence_bands_test.csv"
 MAX_CHARS = 20_000
 
 # ------------------------------------------------------------------ wording
 # Read-aloud rule: no sentence may say or suggest that the system knows who wrote the code.
-VERDICT_TEXT = {
+VERDICT = {
     "ai": ("Consistent with AI-generated code",
-           "The style of this file is closer to the AI-generated code the detector was trained on."),
+           "This file's style is closer to the AI-generated code the tool learned from."),
     "human": ("Consistent with human-written code",
-              "The style of this file is closer to the human-written code the detector was trained on."),
+              "This file's style is closer to the human-written code the tool learned from."),
     "inconclusive": ("Inconclusive",
-                     "The score is too close to the decision line to lean either way, so the tool does not give a verdict."),
+                     "The evidence is too balanced to lean either way, so the tool gives no verdict."),
 }
-BAND_NAME = {"low": "Low confidence", "medium": "Medium confidence", "high": "High confidence",
-             "inconclusive": "No verdict"}
-COLORS = {"ai": "#6d4fc2", "human": "#1f7a72", "inconclusive": "#6b7280"}
-FALLBACK_BAND_ACC = {"low": 0.727, "medium": 0.857, "high": 0.896, "inconclusive": 0.550}
-PROBLEM_FINDER_HIT1 = 0.54     # Phase 5: code-neighbour vote finds the right problem 54% of the time
+COLORS = {"ai": "#6d4fc2", "human": "#1f7a72", "inconclusive": "#64748b"}
+BAND_TEXT = {
+    "low": "Low confidence. The evidence leans this way, but not strongly. Treat it as a weak hint.",
+    "medium": "Medium confidence. Several signals agree, but the tool can still be wrong.",
+    "high": "High confidence. The signals agree strongly, but this is still not proof of authorship.",
+    "inconclusive": "No verdict. The signals point both ways about equally.",
+}
+STANDING_NOTE = "This is an estimate based on coding style, not proof of who wrote the code."
+# Caveats from the backend that quote test-set error rates are shown in this softer wording instead.
+_RATE_PATTERN = re.compile(r"\b\d+\s+in\s+10\b|%")
+SOFT_CAVEAT = ("The tool can be wrong in both directions: some AI code looks human to it and some human "
+               "code looks AI-written. A verdict is never proof of authorship.")
 
 
 # ------------------------------------------------------------------ loading
@@ -64,19 +70,7 @@ def load_limits() -> str:
     try:
         return LIMITS_PATH.read_text(encoding="utf-8")
     except Exception:
-        return ("**Not proof of authorship.** Python only, three AI models only. About 4 in 10 AI files are "
-                "missed and about 3 in 10 AI verdicts are false alarms.")
-
-
-@st.cache_data
-def load_band_accuracy() -> dict:
-    """Accuracy of each confidence band on the test set (Phase 5), so the page can say what a band means."""
-    try:
-        with BANDS_PATH.open(encoding="utf-8") as f:
-            return {r["band"]: float(r["accuracy"]) for r in csv.DictReader(f)
-                    if r["band"] in FALLBACK_BAND_ACC}
-    except Exception:
-        return FALLBACK_BAND_ACC
+        return "- **Not proof of authorship.** Python only, and trained on three AI models only."
 
 
 @st.cache_resource(show_spinner="Loading the detector and the search index (first start only)...")
@@ -89,14 +83,14 @@ def load_backend():
         try:
             pipeline._load_explain()          # warm-up: detector, n-gram model, index and embedder
         except Exception:
-            pass                              # analyze() will report the problem as a structured error
+            pass                              # analyze() reports the problem as a structured error
         return pipeline.analyze, None
     except Exception as e:                    # missing package, missing data file, ...
         return None, f"{type(e).__name__}: {e}"
 
 
 def stored_result_for(code) -> dict | None:
-    """The stored Phase 5 result when the submitted code is one of the example files."""
+    """The stored result when the submitted code is one of the example files."""
     if isinstance(code, (bytes, bytearray)):
         try:
             code = bytes(code).decode("utf-8-sig")
@@ -121,15 +115,15 @@ def run_analysis(code, problem_text, share) -> tuple[dict, str | None]:
         why = res.get("message") or "the pipeline returned an error"
     stored = stored_result_for(code)
     if stored is not None:
-        return stored, (f"The live system is not available ({why}). This is the stored result for this "
-                        "example file from our evaluation, so it may differ slightly from a live run.")
+        return stored, ("The live system is not available right now, so this is a saved result for this "
+                        "example file.")
     return {"status": "error",
             "message": "The analysis service is not available right now.",
-            "hint": "Try again in a minute, or pick one of the example files, which have stored results.",
+            "hint": "Try again in a minute, or pick one of the example files.",
             "detail": why}, None
 
 
-# ------------------------------------------------------------------ small helpers
+# ------------------------------------------------------------------ helpers
 def esc(x) -> str:
     return html.escape(str(x), quote=True)
 
@@ -138,235 +132,250 @@ def fmt(v) -> str:
     if v is None or (isinstance(v, float) and math.isnan(v)):
         return "missing"
     if isinstance(v, float):
-        return f"{v:.3g}" if abs(v) < 1000 else f"{v:,.0f}"
+        return f"{v:.2f}" if abs(v) < 100 else f"{v:,.0f}"
     return str(v)
+
+
+def num(v):
+    try:
+        f = float(v)
+        return None if math.isnan(f) else f
+    except (TypeError, ValueError):
+        return None
 
 
 def readable_name(name: str) -> str:
     return name.replace("ast_frac_", "share of ").replace("_", " ")
 
 
+def caveat_text(text: str) -> str:
+    return SOFT_CAVEAT if _RATE_PATTERN.search(text or "") else text
+
+
+def get_caveats(res: dict) -> list[dict]:
+    """Caveats from the evidence, with rate-quoting ones softened and duplicates dropped."""
+    out, seen = [], set()
+    for c in (res.get("evidence") or {}).get("caveats") or []:
+        t = caveat_text(c.get("text", ""))
+        if t not in seen:
+            seen.add(t)
+            out.append({"id": c.get("id", ""), "text": t})
+    return out
+
+
 def evidence_index(res: dict) -> dict[str, str]:
-    """ID -> one-line description, used for the hover text of every citation in the explanation."""
+    """ID -> one-line description, used as hover text on every citation tag in the explanation."""
     ev = res.get("evidence") or {}
     idx: dict[str, str] = {}
-    det = ev.get("detector") or {}
     for f in ev.get("features") or []:
-        idx[f["id"]] = (f"{f['name']} = {fmt(f.get('value'))} (human average {fmt(f.get('human_mean'))}, "
-                        f"AI average {fmt(f.get('ai_mean'))}), points toward {f.get('points_toward')}. "
-                        f"{f.get('meaning', '')}")
+        idx[f["id"]] = (f"{readable_name(f['name'])}: this file {fmt(f.get('value'))}, typical human "
+                        f"{fmt(f.get('human_mean'))}, typical AI {fmt(f.get('ai_mean'))}. "
+                        f"Points toward {f.get('points_toward')}. {f.get('meaning', '')}")
     for n in ev.get("ngrams") or []:
-        idx[n["id"]] = f"Token pattern '{n['ngram']}', points toward {n.get('points_toward')}"
+        idx[n["id"]] = f"Code pattern '{n['ngram']}', points toward {n.get('points_toward')}"
     for c in ev.get("caveats") or []:
-        idx[c["id"]] = f"Caveat: {c['text']}"
+        idx[c["id"]] = f"Caveat: {caveat_text(c['text'])}"
     retrieved = res.get("retrieved") or ev.get("retrieved") or {}
     for side in ("human", "ai"):
         for r in retrieved.get(side) or []:
-            who = "human" if side == "human" else f"AI ({r.get('llm_name')}, {r.get('scenario')})"
-            same = "same problem" if r.get("same_problem") else "DIFFERENT problem"
-            idx[r["id"]] = f"Similar {who} solution, similarity {fmt(r.get('similarity'))}, {same}"
+            who = "human" if side == "human" else f"AI ({r.get('llm_name')})"
+            same = "same problem" if r.get("same_problem") else "a different problem"
+            idx[r["id"]] = f"Similar {who} solution to {same} (similarity {fmt(r.get('similarity'))})"
     p = ev.get("problem") or {}
     if p:
-        idx["P"] = f"Problem: {p.get('title') or p.get('problem_id') or 'unknown'} ({p.get('source', '')})"
-    idx["S"] = "The submitted code"
-    if det:
-        idx["D"] = f"Detector score P(AI) = {fmt(det.get('p_ai'))}"
+        idx["P"] = f"Problem: {p.get('title') or p.get('problem_id') or 'unknown'}"
+    idx["S"] = "Your submitted code"
     return idx
 
 
 def chips(ids, idx) -> str:
-    """Citation chips: hover shows the evidence item, click jumps to it on the page."""
-    out = []
-    for i in ids or []:
-        tip = esc(idx.get(i, "evidence item"))
-        out.append(f'<a class="cite" href="#ev-{esc(i)}" title="{tip}">{esc(i)}</a>')
-    return " ".join(out)
-
-
-def anchor(i: str) -> None:
-    st.markdown(f'<div id="ev-{esc(i)}" class="anchor"></div>', unsafe_allow_html=True)
+    return " ".join(f'<span class="cite" title="{esc(idx.get(i, "evidence item"))}">{esc(i)}</span>'
+                    for i in ids or [])
 
 
 CSS = """
 <style>
-.verdict-card {border-radius: 12px; padding: 18px 22px; color: white; margin-bottom: 8px;}
-.verdict-card h2 {color: white; margin: 0 0 4px 0; font-size: 1.6rem;}
-.verdict-card p {margin: 0; opacity: .92;}
-.band {display:inline-block; background: rgba(255,255,255,.22); border-radius: 999px;
-       padding: 2px 12px; font-weight: 600; margin-top: 10px;}
-a.cite {display:inline-block; font-family: monospace; font-size: .8rem; font-weight: 700;
-        background:#eef0f4; color:#334155 !important; border:1px solid #cbd2dc; border-radius:6px;
-        padding:0 6px; margin:0 1px; text-decoration:none !important; cursor:help;}
-a.cite:hover {background:#dfe4ec;}
-.ev-table {width:100%; border-collapse: collapse; font-size: .92rem;}
-.ev-table th {text-align:left; border-bottom: 2px solid #ddd; padding: 6px;}
-.ev-table td {border-bottom: 1px solid #eee; padding: 6px; vertical-align: top;}
-.toward-AI {color:#6d4fc2; font-weight:600;} .toward-human {color:#1f7a72; font-weight:600;}
-.idtag {font-family: monospace; font-weight: 700;}
-.anchor {position: relative; top: -70px;}
-.small {font-size: .85rem; color: #6b7280;}
+/* page width and spacing */
+.block-container {max-width: 1080px; padding-top: 2.2rem; padding-bottom: 4rem;}
+[data-testid="stSidebar"], [data-testid="collapsedControl"] {display: none;}
+footer {visibility: hidden;}
+
+.hero h1 {font-size: 2.3rem; margin: 0; letter-spacing: -0.02em;}
+.hero p {opacity: .75; margin: .3rem 0 1.2rem 0; font-size: 1.02rem;}
+
+/* verdict card */
+.verdict {border-radius: 16px; padding: 22px 26px; color: #fff; margin: .4rem 0 1rem 0;}
+.verdict .label {text-transform: uppercase; font-size: .75rem; letter-spacing: .08em; opacity: .8;}
+.verdict h2 {color: #fff; margin: .15rem 0 .35rem 0; font-size: 1.7rem; padding: 0;}
+.verdict p {margin: 0; opacity: .92;}
+.meter {display: flex; gap: 6px; margin-top: 16px; max-width: 420px;}
+.meter div {flex: 1; text-align: center; font-size: .78rem; padding: 5px 0; border-radius: 8px;
+            background: rgba(255,255,255,.14); color: rgba(255,255,255,.6);}
+.meter div.on {background: #fff; color: #222; font-weight: 700;}
+.band-note {margin-top: 10px; font-size: .9rem; opacity: .92;}
+.standing {font-size: .85rem; opacity: .7; margin: -.4rem 0 .6rem 2px;}
+
+/* citation tags */
+.cite {display: inline-block; font-family: ui-monospace, monospace; font-size: .75rem; font-weight: 700;
+       padding: 0 6px; margin: 0 1px; border-radius: 6px; cursor: help;
+       background: rgba(109,79,194,.14); color: inherit; border: 1px solid rgba(109,79,194,.35);}
+.summary {font-size: 1.08rem; line-height: 1.6; margin-bottom: .6rem;}
+.points li {margin-bottom: .45rem; line-height: 1.5;}
+
+/* feature cards */
+.feat {border: 1px solid rgba(128,128,128,.25); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px;}
+.feat .top {display: flex; justify-content: space-between; gap: 12px; align-items: baseline;}
+.feat .name {font-weight: 700;}
+.feat .meaning {font-size: .85rem; opacity: .7; margin: 2px 0 10px 0;}
+.tag {font-size: .75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; color: #fff;}
+.tag.AI {background: #6d4fc2;} .tag.human {background: #1f7a72;}
+.track {position: relative; height: 8px; border-radius: 4px; background: rgba(128,128,128,.22); margin: 18px 6px 26px 6px;}
+.dot {position: absolute; top: 50%; transform: translate(-50%, -50%); border-radius: 50%;}
+.dot.h {width: 12px; height: 12px; background: #1f7a72;}
+.dot.a {width: 12px; height: 12px; background: #6d4fc2;}
+.dot.you {width: 16px; height: 16px; background: #f59e0b; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25);}
+.dot span {position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: .7rem;
+           white-space: nowrap; opacity: .8;}
+.dot.you span {top: -20px; font-weight: 700; opacity: 1;}
+.idtag {font-family: ui-monospace, monospace; font-weight: 700; opacity: .65; margin-right: 6px;}
+.pattern {display: inline-block; border: 1px solid rgba(128,128,128,.3); border-radius: 8px;
+          padding: 4px 10px; margin: 0 6px 6px 0; font-size: .88rem;}
+.small {font-size: .85rem; opacity: .7;}
 </style>
 """
 
 
 # ------------------------------------------------------------------ result sections
-def show_verdict(res: dict, band_acc: dict) -> None:
+def show_verdict(res: dict) -> None:
     conf = res.get("confidence") or (res.get("evidence") or {}).get("detector", {}).get("confidence")
     verdict = "inconclusive" if conf == "inconclusive" else res.get("verdict", "inconclusive")
-    title, sub = VERDICT_TEXT.get(verdict, VERDICT_TEXT["inconclusive"])
+    title, sub = VERDICT.get(verdict, VERDICT["inconclusive"])
+    levels = ["low", "medium", "high"]
+    meter = "".join(f'<div class="{"on" if conf == lv else ""}">{lv.capitalize()}</div>' for lv in levels)
+    if conf == "inconclusive":
+        meter = '<div class="on">No verdict</div>'
     st.markdown(
-        f'<div class="verdict-card" style="background:{COLORS.get(verdict, "#6b7280")}">'
-        f"<h2>{esc(title)}</h2><p>{esc(sub)}</p>"
-        f'<span class="band">{esc(BAND_NAME.get(conf, str(conf)))}</span></div>',
+        f'<div class="verdict" style="background:{COLORS.get(verdict, "#64748b")}">'
+        f'<div class="label">Result</div><h2>{esc(title)}</h2><p>{esc(sub)}</p>'
+        f'<div class="meter">{meter}</div>'
+        f'<div class="band-note">{esc(BAND_TEXT.get(conf, ""))}</div></div>',
         unsafe_allow_html=True)
-    acc = band_acc.get(conf)
-    if acc is not None:
-        if conf == "inconclusive":
-            st.caption(f"What this means: on our test set, files this close to the line were classified correctly "
-                       f"only about {acc:.0%} of the time, close to a coin flip, so no verdict is given.")
-        else:
-            st.caption(f"What \"{BAND_NAME[conf].lower()}\" means: on our test set, results in this band were "
-                       f"correct about {acc:.0%} of the time. It is a measure of how often the tool is right, "
-                       "not proof of who wrote the code.")
-    # Honest-display rule: every verdict is shown together with at least one caveat.
-    caveats = (res.get("evidence") or {}).get("caveats") or []
-    if caveats:
-        st.warning(f"**{caveats[0]['id']}** · {caveats[0]['text']}", icon="⚠️")
+    st.markdown(f'<div class="standing">⚠ {esc(STANDING_NOTE)}</div>', unsafe_allow_html=True)
 
 
-def show_messages(res: dict, offline_note: str | None) -> None:
+def show_notices(res: dict, offline_note: str | None) -> None:
     if offline_note:
         st.info(offline_note, icon="💾")
     if res.get("used_fallback"):
-        st.info("**Simplified explanation.** The language model could not be reached or its answer failed our "
-                "checks, so the explanation below was filled in from a fixed template. The verdict, confidence "
-                "and evidence are not affected.", icon="ℹ️")
+        st.info("**Simplified explanation.** The language model was not available, so the explanation was "
+                "filled in from a fixed template. The result and the evidence are not affected.", icon="ℹ️")
     seen = set()
     for w in res.get("warnings") or []:
         w = str(w)
         low = w.lower()
-        if w in seen or low == "fallback template used" or low.startswith("llm not reachable"):
-            continue                       # already covered by the notice above
+        if w in seen or "fallback" in low or low.startswith("llm not reachable"):
+            continue
         seen.add(w)
         st.caption(f"⚠ {w}")
 
 
-def show_explanation(res: dict, idx: dict) -> None:
+def tab_explanation(res: dict, idx: dict) -> None:
     exp = res.get("explanation") or {}
-    st.subheader("Why the tool says this")
-    st.caption("Every statement points to the evidence it comes from. Hover over a tag such as "
-               "F1 or H2 to see the item, or click it to jump to it below.")
     if isinstance(exp, str):
         st.write(exp)
-        return
+        exp = {}
     if exp.get("summary"):
-        st.markdown(f"{esc(exp['summary'])} {chips(exp.get('summary_cites'), idx)}", unsafe_allow_html=True)
+        st.markdown(f'<div class="summary">{esc(exp["summary"])} {chips(exp.get("summary_cites"), idx)}</div>',
+                    unsafe_allow_html=True)
     points = exp.get("key_points") or []
     if points:
-        st.markdown("<ul>" + "".join(f"<li>{esc(p.get('text', ''))} {chips(p.get('cites'), idx)}</li>"
-                                     for p in points) + "</ul>", unsafe_allow_html=True)
+        st.markdown('<ul class="points">' + "".join(
+            f"<li>{esc(p.get('text', ''))} {chips(p.get('cites'), idx)}</li>" for p in points) + "</ul>",
+            unsafe_allow_html=True)
     comp = exp.get("comparison") or {}
     if comp.get("text"):
-        st.markdown(f"**Compared with similar solutions:** {esc(comp['text'])} {chips(comp.get('cites'), idx)}",
+        st.markdown(f"**Compared with similar solutions.** {esc(comp['text'])} {chips(comp.get('cites'), idx)}",
                     unsafe_allow_html=True)
-    src = "a fixed template" if res.get("used_fallback") else "a language model, from the evidence only, then checked automatically"
-    st.caption(f"This explanation was produced by {src}.")
+    st.markdown("&nbsp;", unsafe_allow_html=True)
+    for c in get_caveats(res):
+        st.warning(c["text"], icon="⚠️")
+    how = ("from a fixed template" if res.get("used_fallback")
+           else "by a language model that may only use the evidence, then checked automatically")
+    st.caption(f"Hover over a tag such as F1 or H2 to see the evidence it refers to. "
+               f"This explanation was produced {how}.")
 
 
-def show_features(res: dict) -> None:
+def _feature_track(f: dict) -> str:
+    vals = {"h": num(f.get("human_mean")), "a": num(f.get("ai_mean")), "you": num(f.get("value"))}
+    known = [v for v in vals.values() if v is not None]
+    if len(known) < 2:
+        return ""
+    lo, hi = min(known), max(known)
+    pad = (hi - lo) * 0.15 or 0.5
+    lo, hi = lo - pad, hi + pad
+
+    def pos(v):
+        return 100 * (v - lo) / (hi - lo)
+
+    labels = {"h": "typical human", "a": "typical AI", "you": "this file"}
+    dots = "".join(
+        f'<div class="dot {k}" style="left:{pos(v):.1f}%"><span>{labels[k]} {fmt(v)}</span></div>'
+        for k, v in vals.items() if v is not None)
+    return f'<div class="track">{dots}</div>'
+
+
+def tab_evidence(res: dict) -> None:
     ev = res.get("evidence") or {}
     feats = ev.get("features") or []
-    st.subheader("Strongest evidence")
+    st.markdown("The style measurements that influenced the result most. Each bar shows where this file sits "
+                "compared with typical human and typical AI code.")
     if not feats:
-        st.write("No feature evidence is available for this file.")
-    else:
-        st.caption("The five style measurements that pushed the detector's score the most, compared with the "
-                   "average human and AI file in the training data.")
-        rows = []
-        for f in feats:
-            t = f.get("points_toward", "")
-            rows.append(
-                f'<tr><td><div id="ev-{esc(f["id"])}" class="anchor"></div><span class="idtag">{esc(f["id"])}</span></td>'
-                f"<td><b>{esc(readable_name(f['name']))}</b><br><span class='small'>{esc(f.get('meaning', ''))}</span></td>"
-                f"<td>{esc(fmt(f.get('value')))}</td><td>{esc(fmt(f.get('human_mean')))}</td>"
-                f"<td>{esc(fmt(f.get('ai_mean')))}</td><td class='toward-{esc(t)}'>{esc(t)}</td></tr>")
-        st.markdown('<table class="ev-table"><tr><th>ID</th><th>What is measured</th><th>This file</th>'
-                    "<th>Human average</th><th>AI average</th><th>Points toward</th></tr>"
-                    + "".join(rows) + "</table>", unsafe_allow_html=True)
-
+        st.write("No style evidence is available for this file.")
+    for f in feats:
+        t = f.get("points_toward", "")
+        st.markdown(
+            f'<div class="feat"><div class="top"><div><span class="idtag">{esc(f["id"])}</span>'
+            f'<span class="name">{esc(readable_name(f["name"]))}</span></div>'
+            f'<span class="tag {esc(t)}">points toward {esc(t)}</span></div>'
+            f'<div class="meaning">{esc(f.get("meaning", ""))}</div>{_feature_track(f)}</div>',
+            unsafe_allow_html=True)
     ngrams = ev.get("ngrams") or []
     if ngrams:
-        st.markdown("**Supporting token patterns** <span class='small'>(from a second model that looks at "
-                    "sequences of code tokens; names, numbers and strings are replaced by ID, NUM, STR)</span>",
+        st.markdown("**Code patterns**")
+        st.markdown("<div class='small'>Short sequences of code tokens a second model associates with each "
+                    "style. Names, numbers and text are replaced by ID, NUM and STR.</div>",
                     unsafe_allow_html=True)
-        st.markdown(" &nbsp; ".join(
-            f'<span id="ev-{esc(n["id"])}"><span class="idtag">{esc(n["id"])}</span> <code>{esc(n["ngram"])}</code> '
-            f'→ <span class="toward-{esc(n.get("points_toward", ""))}">{esc(n.get("points_toward", ""))}</span></span>'
+        st.markdown("".join(
+            f'<span class="pattern"><span class="idtag">{esc(n["id"])}</span><code>{esc(n["ngram"])}</code> '
+            f'&nbsp;<span class="tag {esc(n.get("points_toward", ""))}">{esc(n.get("points_toward", ""))}</span></span>'
             for n in ngrams), unsafe_allow_html=True)
 
 
-def show_examples(res: dict) -> None:
+def tab_examples(res: dict) -> None:
     ev = res.get("evidence") or {}
     retrieved = res.get("retrieved") or ev.get("retrieved") or {}
-    st.subheader("Similar solutions from our collection")
     p = ev.get("problem") or {}
     if p.get("title") or p.get("problem_id"):
-        anchor("P")
-        how = ("given by you" if p.get("source") == "given" else
-               f"guessed from similar code, which finds the right problem about {PROBLEM_FINDER_HIT1:.0%} of the time")
-        st.markdown(f"<span class='idtag'>P</span> Problem: **{esc(p.get('title') or p.get('problem_id'))}** "
+        how = "as you gave it" if p.get("source") == "given" else "guessed from similar solutions"
+        st.markdown(f"<span class='idtag'>P</span> **{esc(p.get('title') or p.get('problem_id'))}** "
                     f"<span class='small'>({esc(how)})</span>", unsafe_allow_html=True)
         if p.get("excerpt"):
-            with st.expander("Problem statement (excerpt)"):
-                st.text(" ".join(p["excerpt"].split()))
-    st.caption("The closest human and AI solutions, so you can compare the style yourself. "
-               "Similarity is between 0 and 1; higher means more alike.")
-    left, right = st.columns(2)
+            with st.expander("Problem statement"):
+                st.write(" ".join(p["excerpt"].split()))
+    st.markdown("The closest human and AI solutions in our collection, so you can compare the style yourself.")
+    left, right = st.columns(2, gap="large")
     for col, side, title in ((left, "human", "Human-written"), (right, "ai", "AI-generated")):
         with col:
-            st.markdown(f"**{title}**")
+            st.markdown(f"##### {title}")
             items = retrieved.get(side) or []
             if not items:
                 st.write("No examples found.")
-            for r in items:
-                anchor(r["id"])
-                who = "" if side == "human" else f" · {r.get('llm_name')} · {str(r.get('scenario', '')).replace('_', ' ')}"
-                flag = "" if r.get("same_problem") else " · ⚠ different problem"
-                st.markdown(f"<span class='idtag'>{esc(r['id'])}</span> similarity {fmt(r.get('similarity'))}"
-                            f"<span class='small'>{esc(who)}{esc(flag)}</span>", unsafe_allow_html=True)
-                code = r.get("code", "")
-                lines = code.splitlines()
-                st.code("\n".join(lines[:25]) + ("\n# ... (cut to 25 lines)" if len(lines) > 25 else ""),
-                        language="python")
-
-
-def show_caveats(res: dict) -> None:
-    caveats = (res.get("evidence") or {}).get("caveats") or []
-    st.subheader("Caveats")
-    for c in caveats:
-        anchor(c["id"])
-        st.warning(f"**{c['id']}** · {c['text']}", icon="⚠️")
-    exp = res.get("explanation") if isinstance(res.get("explanation"), dict) else {}
-    shown = {x["text"] for x in caveats}
-    extra = [c for c in (exp.get("caveats") or []) if c.get("text") not in shown]
-    for c in extra:
-        st.warning(c.get("text", ""), icon="⚠️")
-
-
-def show_details(res: dict) -> None:
-    det = (res.get("evidence") or {}).get("detector") or {}
-    with st.expander("Technical details"):
-        if det:
-            st.write(f"Detector: `{det.get('model')}` · raw score P(AI) = {fmt(det.get('p_ai'))} · "
-                     f"decision threshold {fmt(det.get('threshold'))}. The raw score is not a probability; "
-                     "the confidence band above comes from a calibrated version of it.")
-        t = res.get("timings") or {}
-        if t:
-            st.write("Time per step (seconds): " + ", ".join(f"{k} {v:.2f}" for k, v in t.items()))
-
-
-def show_limits(where) -> None:
-    where.markdown(load_limits())
+            for i, r in enumerate(items):
+                who = "" if side == "human" else f" · {r.get('llm_name')}"
+                flag = "" if r.get("same_problem") else " · different problem"
+                with st.expander(f"{r['id']} · similarity {fmt(r.get('similarity'))}{who}{flag}", expanded=(i == 0)):
+                    lines = (r.get("code") or "").splitlines()
+                    st.code("\n".join(lines[:25]) + ("\n# ..." if len(lines) > 25 else ""), language="python")
 
 
 def show_result(res: dict, offline_note: str | None) -> None:
@@ -380,74 +389,70 @@ def show_result(res: dict, offline_note: str | None) -> None:
         st.error(res.get("message") or "Something went wrong while analyzing the file.", icon="❗")
         st.info(res.get("hint") or "Try again, or pick one of the example files.")
         if res.get("detail"):
-            st.caption(f"Technical detail: {res['detail']}")
+            with st.expander("Technical detail"):
+                st.code(str(res["detail"]))
         return
     idx = evidence_index(res)
-    show_verdict(res, load_band_accuracy())
-    show_messages(res, offline_note)
-    st.divider()
-    show_explanation(res, idx)
-    st.divider()
-    show_features(res)
-    st.divider()
-    show_examples(res)
-    st.divider()
-    show_caveats(res)
-    with st.expander("Limits of this tool", expanded=False):
-        show_limits(st)
-    show_details(res)
+    show_verdict(res)
+    show_notices(res, offline_note)
+    t1, t2, t3, t4 = st.tabs(["Why this result", "Evidence", "Similar solutions", "Limits"])
+    with t1:
+        tab_explanation(res, idx)
+    with t2:
+        tab_evidence(res)
+    with t3:
+        tab_examples(res)
+    with t4:
+        st.markdown(load_limits())
 
 
 # ------------------------------------------------------------------ page
 def main() -> None:
-    st.set_page_config(page_title="WhoWroteIt?", page_icon="🔎", layout="wide")
+    st.set_page_config(page_title="WhoWroteIt?", page_icon="🔎", layout="wide",
+                       initial_sidebar_state="collapsed")
     st.markdown(CSS, unsafe_allow_html=True)
-
-    with st.sidebar:
-        st.markdown("### Limits of this tool")
-        show_limits(st)
-        st.caption("WhoWroteIt? · Data Mining CSE-476 · Alexandria University")
-
-    st.title("WhoWroteIt?")
-    st.markdown("Paste a **Python** file to see whether its style is closer to human-written or AI-generated "
-                "code, how sure the tool is, and the evidence behind the result. "
-                "**A result is never proof of who wrote the code.**")
+    st.markdown('<div class="hero"><h1>WhoWroteIt?</h1><p>Paste a Python file to see whether its style is closer '
+                "to human-written or AI-generated code, how confident the tool is, and the evidence behind it."
+                "</p></div>", unsafe_allow_html=True)
 
     examples = load_examples()
-    labels = ["(write or paste your own code)"] + [e["label"] for e in examples]
+    labels = ["Write or paste your own code"] + [e["label"] for e in examples]
 
     def on_example():
-        choice = st.session_state["example"]
-        ex = next((e for e in examples if e["label"] == choice), None)
+        ex = next((e for e in examples if e["label"] == st.session_state["example"]), None)
         st.session_state["code"] = ex["code"] if ex else ""
         st.session_state.pop("result", None)
 
-    c1, c2 = st.columns([3, 2])
-    with c1:
-        st.selectbox("Try an example", labels, key="example", on_change=on_example,
-                     help="Real files from our test set, including cases where the tool is wrong.")
-        st.text_area("Python code", key="code", height=320,
-                     placeholder="Paste your Python code here...", max_chars=None)
-    with c2:
-        upload = st.file_uploader("...or upload a .py file", type=["py", "txt"],
-                                  help="If you upload a file, it is used instead of the text box.")
-        problem = st.text_area("Problem statement (optional)", key="problem", height=120,
-                               help="If the code solves a known problem, pasting its statement helps the tool "
-                                    "find similar solutions. Otherwise the tool guesses the problem.")
-        share = st.checkbox("Share this file with the project team to improve the tool", value=False,
-                            help="Off by default. When off, your code is not saved.")
+    with st.container(border=True):
+        st.selectbox("Start from an example", labels, key="example", on_change=on_example)
+        paste, upload_tab = st.tabs(["Paste code", "Upload a file"])
+        with paste:
+            st.text_area("Python code", key="code", height=280, label_visibility="collapsed",
+                         placeholder="Paste your Python code here...")
+        with upload_tab:
+            upload = st.file_uploader("Upload a .py file", type=["py", "txt"], label_visibility="collapsed")
+            st.caption("An uploaded file is used instead of the pasted code.")
+        with st.expander("Add the problem statement (optional)"):
+            problem = st.text_area("Problem statement", key="problem", height=110, label_visibility="collapsed",
+                                   placeholder="If the code solves a known problem, paste its statement here. "
+                                               "Otherwise the tool guesses the problem.")
+        code_in = upload.getvalue() if upload is not None else st.session_state.get("code", "")
+        c1, c2, c3 = st.columns([1.2, 3, 1.6])
+        with c1:
+            go = st.button("Analyze", type="primary", use_container_width=True)
+        with c2:
+            share = st.checkbox("Share this file with the team to improve the tool", value=False,
+                                help="Off by default. When off, your code is not saved.")
+        with c3:
+            n = len(code_in) if code_in else 0
+            st.markdown(f"<div class='small' style='text-align:right;padding-top:8px'>{n:,} / {MAX_CHARS:,} "
+                        f"characters</div>", unsafe_allow_html=True)
 
-    code_in = upload.getvalue() if upload is not None else st.session_state.get("code", "")
-    n = len(code_in) if code_in else 0
-    st.caption(f"{n:,} / {MAX_CHARS:,} characters" + (" · using the uploaded file" if upload is not None else ""))
-
-    if st.button("Analyze", type="primary", use_container_width=False):
-        with st.spinner("Checking the input, measuring the code's style, searching similar solutions and "
-                        "writing the explanation. This usually takes 5 to 25 seconds..."):
+    if go:
+        with st.spinner("Reading the code's style, finding similar solutions and writing the explanation..."):
             st.session_state["result"] = run_analysis(code_in, problem, share)
 
     if "result" in st.session_state:
-        st.divider()
         res, note = st.session_state["result"]
         show_result(res, note)
 

@@ -1,0 +1,10 @@
+# Streamlit settings for WhoWroteIt? (Phase 6, Nada)
+[client]
+toolbarMode = "viewer"        # hides the Deploy button and developer menu
+showSidebarNavigation = false
+
+[theme]
+primaryColor = "#6d4fc2"
+
+[server]
+maxUploadSize = 1             # MB; code files are far smaller than this
