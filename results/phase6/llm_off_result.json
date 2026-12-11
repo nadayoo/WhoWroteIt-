@@ -1,0 +1,281 @@
+{
+  "status": "ok",
+  "message": null,
+  "hint": null,
+  "reason": null,
+  "warnings": [
+    "LLM not reachable (ConnectionError)",
+    "fallback template used",
+    "The written explanation uses the fallback template because the language model could not be reached. The verdict, confidence and evidence are not affected."
+  ],
+  "validation": {
+    "ok": true,
+    "warnings": [],
+    "reason": null,
+    "message": null,
+    "hint": null,
+    "parses": true,
+    "language_guess": "Python"
+  },
+  "used_fallback": true,
+  "timings": {
+    "validation": 0.0014,
+    "features": 0.0106,
+    "detector": 0.02,
+    "evidence_items": 0.012,
+    "retrieval": 0.073,
+    "llm_call": 0.0006,
+    "llm_and_checks": 0.0017,
+    "total": 0.1188
+  },
+  "verdict": "human",
+  "confidence": "high",
+  "evidence": {
+    "detector": {
+      "p_ai": 0.093,
+      "threshold": 0.45,
+      "verdict": "human",
+      "confidence": "high",
+      "model": "feat_xgb"
+    },
+    "features": [
+      {
+        "id": "F1",
+        "name": "op_spaced_ratio",
+        "value": 0.294,
+        "human_mean": 0.624,
+        "ai_mean": 0.86,
+        "points_toward": "human",
+        "meaning": "share of operators written with a space on both sides (a + b, not a+b); missing if the code has no operators"
+      },
+      {
+        "id": "F2",
+        "name": "comma_space_ratio",
+        "value": 0,
+        "human_mean": 0.613,
+        "ai_mean": 0.875,
+        "points_toward": "human",
+        "meaning": "share of commas followed by a space (a, b rather than a,b); missing if the code has no commas"
+      },
+      {
+        "id": "F3",
+        "name": "ast_max_depth",
+        "value": 15,
+        "human_mean": 9.845,
+        "ai_mean": 9.629,
+        "points_toward": "human",
+        "meaning": "depth of the deepest branch of the syntax tree"
+      },
+      {
+        "id": "F4",
+        "name": "comment_line_ratio",
+        "value": 0.05,
+        "human_mean": 0.028,
+        "ai_mean": 0.044,
+        "points_toward": "human",
+        "meaning": "comment-only lines divided by non-blank lines"
+      },
+      {
+        "id": "F5",
+        "name": "ast_total_nodes",
+        "value": 392,
+        "human_mean": 186.027,
+        "ai_mean": 148.33,
+        "points_toward": "human",
+        "meaning": "total number of nodes in the syntax tree (overall program size)"
+      }
+    ],
+    "ngrams": [
+      {
+        "id": "N1",
+        "ngram": "+ NUM ]",
+        "points_toward": "human"
+      },
+      {
+        "id": "N2",
+        "ngram": "- NUM ]",
+        "points_toward": "AI"
+      },
+      {
+        "id": "N3",
+        "ngram": "* ( (",
+        "points_toward": "human"
+      }
+    ],
+    "caveats": [
+      {
+        "id": "C1",
+        "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship."
+      }
+    ],
+    "retrieved": {
+      "human": [
+        {
+          "id": "H1",
+          "similarity": 0.7733,
+          "same_problem": true,
+          "llm_name": "human",
+          "scenario": "human",
+          "code": "n,k=map(int,input().split())\na=list(map(int,input().split()))\na.sort()\nfor i in range(1,31):\n    if 2**i>=a[-1]+1:\n        num=i\n        break\nans=2**(num-1)\nnum1=2**(num-1)\nl1=[]\nfor i in range(num+1):\n    cnt=0\n    for j in range(n):\n        cnt+=-(a[j]//-ans)-1\n    num1=num1//2\n    if cnt>k:\n        ans=min(a[-1],ans+num1)\n    else:\n        l1.append(ans)\n        ans=max(1,ans-num1)\nprint(min(l1))"
+        },
+        {
+          "id": "H2",
+          "similarity": 0.6552,
+          "same_problem": true,
+          "llm_name": "human",
+          "scenario": "human",
+          "code": "N,K=map(int,input().split())\nA=list(map(int,input().split()))\nlow=0\nhigh=max(A)\nwhile high-low>1:\n    mid=(low+high)//2\n    cnt=0\n    for i in A:\n        cnt+=(i-1)//mid\n    if cnt>K:\n        low=mid\n    else:\n        high=mid\nprint(high)"
+        },
+        {
+          "id": "H3",
+          "similarity": 0.5835,
+          "same_problem": true,
+          "llm_name": "human",
+          "scenario": "human",
+          "code": "n,k=map(int,input().split())\na=list(map(int,input().split()))\nng=0\nok=max(a)+1\nwhile ok-ng>1:\n    mid=(ng+ok)//2\n    count=0\n    for i in range(n):\n        if a[i]%mid==0:\n            count+=((a[i]//mid)-1)\n        else:\n            count+=(a[i]//mid)\n    if count>k:\n        ng=mid\n    else:\n        ok=mid\nprint(ok)"
+        }
+      ],
+      "ai": [
+        {
+          "id": "A1",
+          "similarity": 0.7677,
+          "same_problem": true,
+          "llm_name": "gemini",
+          "scenario": "fix_wrong_answer",
+          "code": "(N,K) = map(int,input().split())\nl = input().split()\nmax = 0\nfor i in range(N):\n    l[i]= int(l[i])\n    if max <= l[i]:\n        max = l[i]\n\nlb = 1\nub = max\n\ndef cut(m):\n    k = 0\n    for i in range(N):\n        k += -((-1*l[i])//m)-1\n    return k\n\nwhile ub - lb > 1:\n    mid = (ub+lb)//2\n    if cut(mid)>K:\n        lb = mid\n    else:\n        ub = mid\n\nprint(ub)"
+        },
+        {
+          "id": "A2",
+          "similarity": 0.5194,
+          "same_problem": true,
+          "llm_name": "gemini",
+          "scenario": "fix_runtime_error",
+          "code": "# -*- coding: utf-8 -*-\n\"\"\"\nCreated on Sun Aug  2 21:11:34 2020\n\n@author: NEC-PCuser\n\"\"\"\n\nN, K = map(int, input().split())\n\nA = list(map(int, input().split()))\n\nA.sort()\n\nwhile K > 0 and len(A) > 1:\n    A[0] = (A[0] + A[1]) / 2\n    A.pop(1)\n    K -= 1\n    A.sort()\n\nprint(int(A[0]))"
+        },
+        {
+          "id": "A3",
+          "similarity": 0.5016,
+          "same_problem": true,
+          "llm_name": "codestral",
+          "scenario": "fix_wrong_answer",
+          "code": "def is_ok(X):\n    cnt = 0\n    for a in A:\n        cnt += (a - 1) // X\n    if cnt <= k:\n        return True\n    else:\n        return False\n\ndef meguru_bisect(ng, ok):\n    while (abs(ok - ng) > 1):\n        mid = (ok + ng) // 2\n        if is_ok(mid):\n            ok = mid\n        else:\n            ng = mid\n    return ok\n\nn, k = map(int,input().split())\nA = list(map(int,input().split()))\n\nprint(meguru_bisect(0,max(A)+1))"
+        }
+      ]
+    },
+    "problem": {
+      "id": "P",
+      "problem_id": "p02598",
+      "title": "AtCoder Beginner Contest 174 - Logs",
+      "excerpt": "Score :\n500\npoints\nProblem Statement\nWe have\nN\nlogs of lengths\nA_1,A_2,\\cdots A_N\n.\nWe can cut these logs at most\nK\ntimes in total. When a log of length\nL\nis cut at a point whose distance from an end of the log is\nt\n(0<t<L)\n, it becomes two logs of lengths\nt\nand\nL-t\n.\nFind the shortest possible leng",
+      "source": "inferred"
+    },
+    "submitted": {
+      "id": "S",
+      "code": "n = int(input())\nm = [int(i) for i in input().split()]\n\nins = []\nl = sorted(m)\nif abs(l[-1]) > abs(l[0]):\n    # Focus on the largest element\n    highest = m.index(l[-1])\n    for i in range(len(m)-1):\n        if m[i] > m[i+1]:\n            m[i+1] += ((abs(m[i+1]-m[i])//abs(l[-1]))+1)\n            ins.extend([str(highest+1)+\" \"+str(i+2)] * ((abs(m[i+1]-m[i])//abs(l[-1]))+1))\nelse:\n    lowest = m.index(l[0])\n    for i in range(len(m)-1,0,-1):\n        if m[i] < m[i-1]:\n            m[i] += ((abs(m[i-1]-m[i])//abs(l[0]))+1)\n            ins.extend([str(lowest+1)+\" \"+str(i)] * ((abs(m[i-1]-m[i])//abs(l[0]))+1))\n\nprint(len(ins))\nfor i in ins:\n    print(i)"
+    }
+  },
+  "retrieved": {
+    "human": [
+      {
+        "id": "H1",
+        "similarity": 0.7733,
+        "same_problem": true,
+        "llm_name": "human",
+        "scenario": "human",
+        "code": "n,k=map(int,input().split())\na=list(map(int,input().split()))\na.sort()\nfor i in range(1,31):\n    if 2**i>=a[-1]+1:\n        num=i\n        break\nans=2**(num-1)\nnum1=2**(num-1)\nl1=[]\nfor i in range(num+1):\n    cnt=0\n    for j in range(n):\n        cnt+=-(a[j]//-ans)-1\n    num1=num1//2\n    if cnt>k:\n        ans=min(a[-1],ans+num1)\n    else:\n        l1.append(ans)\n        ans=max(1,ans-num1)\nprint(min(l1))"
+      },
+      {
+        "id": "H2",
+        "similarity": 0.6552,
+        "same_problem": true,
+        "llm_name": "human",
+        "scenario": "human",
+        "code": "N,K=map(int,input().split())\nA=list(map(int,input().split()))\nlow=0\nhigh=max(A)\nwhile high-low>1:\n    mid=(low+high)//2\n    cnt=0\n    for i in A:\n        cnt+=(i-1)//mid\n    if cnt>K:\n        low=mid\n    else:\n        high=mid\nprint(high)"
+      },
+      {
+        "id": "H3",
+        "similarity": 0.5835,
+        "same_problem": true,
+        "llm_name": "human",
+        "scenario": "human",
+        "code": "n,k=map(int,input().split())\na=list(map(int,input().split()))\nng=0\nok=max(a)+1\nwhile ok-ng>1:\n    mid=(ng+ok)//2\n    count=0\n    for i in range(n):\n        if a[i]%mid==0:\n            count+=((a[i]//mid)-1)\n        else:\n            count+=(a[i]//mid)\n    if count>k:\n        ng=mid\n    else:\n        ok=mid\nprint(ok)"
+      }
+    ],
+    "ai": [
+      {
+        "id": "A1",
+        "similarity": 0.7677,
+        "same_problem": true,
+        "llm_name": "gemini",
+        "scenario": "fix_wrong_answer",
+        "code": "(N,K) = map(int,input().split())\nl = input().split()\nmax = 0\nfor i in range(N):\n    l[i]= int(l[i])\n    if max <= l[i]:\n        max = l[i]\n\nlb = 1\nub = max\n\ndef cut(m):\n    k = 0\n    for i in range(N):\n        k += -((-1*l[i])//m)-1\n    return k\n\nwhile ub - lb > 1:\n    mid = (ub+lb)//2\n    if cut(mid)>K:\n        lb = mid\n    else:\n        ub = mid\n\nprint(ub)"
+      },
+      {
+        "id": "A2",
+        "similarity": 0.5194,
+        "same_problem": true,
+        "llm_name": "gemini",
+        "scenario": "fix_runtime_error",
+        "code": "# -*- coding: utf-8 -*-\n\"\"\"\nCreated on Sun Aug  2 21:11:34 2020\n\n@author: NEC-PCuser\n\"\"\"\n\nN, K = map(int, input().split())\n\nA = list(map(int, input().split()))\n\nA.sort()\n\nwhile K > 0 and len(A) > 1:\n    A[0] = (A[0] + A[1]) / 2\n    A.pop(1)\n    K -= 1\n    A.sort()\n\nprint(int(A[0]))"
+      },
+      {
+        "id": "A3",
+        "similarity": 0.5016,
+        "same_problem": true,
+        "llm_name": "codestral",
+        "scenario": "fix_wrong_answer",
+        "code": "def is_ok(X):\n    cnt = 0\n    for a in A:\n        cnt += (a - 1) // X\n    if cnt <= k:\n        return True\n    else:\n        return False\n\ndef meguru_bisect(ng, ok):\n    while (abs(ok - ng) > 1):\n        mid = (ok + ng) // 2\n        if is_ok(mid):\n            ok = mid\n        else:\n            ng = mid\n    return ok\n\nn, k = map(int,input().split())\nA = list(map(int,input().split()))\n\nprint(meguru_bisect(0,max(A)+1))"
+      }
+    ]
+  },
+  "explanation": {
+    "verdict": "human",
+    "confidence": "high",
+    "summary": "The detector's verdict is human with high confidence (P(AI) = 0.093).",
+    "summary_cites": [],
+    "key_points": [
+      {
+        "text": "op_spaced_ratio = 0.294 (human mean 0.624, AI mean 0.86) is consistent with human authorship.",
+        "cites": [
+          "F1"
+        ]
+      },
+      {
+        "text": "comma_space_ratio = 0 (human mean 0.613, AI mean 0.875) is consistent with human authorship.",
+        "cites": [
+          "F2"
+        ]
+      },
+      {
+        "text": "ast_max_depth = 15 (human mean 9.845, AI mean 9.629) is consistent with human authorship.",
+        "cites": [
+          "F3"
+        ]
+      }
+    ],
+    "comparison": {
+      "text": "The nearest human example (similarity 0.7733) and the nearest AI example (similarity 0.7677) are shown for comparison.",
+      "cites": [
+        "H1",
+        "A1"
+      ]
+    },
+    "caveats": [
+      {
+        "text": "The detector misses about 4 in 10 AI files and about 3 in 10 of its AI verdicts are false alarms; a verdict is never proof of authorship.",
+        "cites": [
+          "C1"
+        ]
+      }
+    ]
+  },
+  "source": "fallback",
+  "attempts": [
+    {
+      "attempt": 1,
+      "failures": [
+        "LLM call failed: ConnectionError: LLM switched off for the Phase 6 failure-mode test (no network)"
+      ]
+    }
+  ]
+}

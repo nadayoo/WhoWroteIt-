@@ -294,7 +294,12 @@ def cmd_samecheck(a):
     import pandas as pd
     os.environ.setdefault("WWI_RAG_DIR", str(ROOT / "data" / "rag_final"))
     import retrieve as R
-    df = load_samples(n=a.n or 10)
+    meta = pd.read_parquet(Path(os.environ["WWI_RAG_DIR"]) / "meta.parquet")
+    in_deploy = set(meta.loc[meta.in_deploy.astype(bool), "sample_id"].astype(str))
+    df = load_samples(n=0)
+    print(f"[samecheck] {df.id.isin(in_deploy).sum()} of {len(df)} eval-set files are in the deploy index")
+    df = df[df.id.isin(in_deploy)]
+    df = df.sample(n=min(len(df), a.n or 10), random_state=SEED).reset_index(drop=True)
     rows = []
     for _, s in df.iterrows():
         r = R.retrieve(s.code, mode="deploy")          # same call explain() makes in the app (no exclude_ids)
@@ -310,7 +315,8 @@ def cmd_samecheck(a):
     out.to_csv(OUT / "same_file_check.csv", index=False)
     print(out.to_string(index=False))
     print(f"\nCorpus files returned as their own neighbor: {int(out.returned_itself.sum())} of {len(out)}")
-    print(f"Files whose exact copy was found and excluded: {int((out.excluded_exact > 0).sum())} of {len(out)}")
+    caught = int(((out.excluded_exact + out.excluded_near_dup) > 0).sum())
+    print(f"Files whose own copy was found and excluded (exact or near-duplicate): {caught} of {len(out)}")
 
 
 def _pct(s, q):

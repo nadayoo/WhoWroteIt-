@@ -1,0 +1,11 @@
+sample_id,in_corpus,excluded_exact,excluded_near_dup,top_similarity,returned_itself
+aigcodeset_005857,True,1,2,0.8017,False
+aigcodeset_000186,True,1,0,0.8227,False
+aigcodeset_004921,True,1,0,0.8999,False
+aigcodeset_005934,True,1,0,0.7784,False
+aigcodeset_004208,True,1,0,0.9684,False
+aigcodeset_005668,True,1,1,0.878,False
+aigcodeset_002472,True,1,0,0.7996,False
+aigcodeset_005960,True,1,2,0.8053,False
+aigcodeset_001830,True,1,0,0.8209,False
+aigcodeset_003053,True,1,0,0.8418,False

@@ -3,11 +3,7 @@
   "message": null,
   "hint": null,
   "reason": null,
-  "warnings": [
-    "LLM not reachable (RuntimeError)",
-    "fallback template used",
-    "The written explanation uses the fallback template because the language model could not be reached. The verdict, confidence and evidence are not affected."
-  ],
+  "warnings": [],
   "validation": {
     "ok": true,
     "warnings": [],
@@ -17,16 +13,16 @@
     "parses": true,
     "language_guess": "Python"
   },
-  "used_fallback": true,
+  "used_fallback": false,
   "timings": {
     "validation": 0.0003,
-    "features": 0.0022,
-    "detector": 0.0009,
-    "evidence_items": 0.0019,
-    "retrieval": 0.0189,
-    "llm_call": 0.0005,
-    "llm_and_checks": 0.0011,
-    "total": 0.0253
+    "features": 0.0026,
+    "detector": 0.0011,
+    "evidence_items": 0.0022,
+    "retrieval": 0.0183,
+    "llm_call": 18.8439,
+    "llm_and_checks": 18.8481,
+    "total": 18.8726
   },
   "verdict": "ai",
   "confidence": "medium",
@@ -235,33 +231,41 @@
   "explanation": {
     "verdict": "ai",
     "confidence": "medium",
-    "summary": "The detector's verdict is ai with medium confidence (P(AI) = 0.878).",
-    "summary_cites": [],
+    "summary": "The detector result is ai with medium confidence, based on feature and ngram evidence points.",
+    "summary_cites": [
+      "F1",
+      "N1"
+    ],
     "key_points": [
       {
-        "text": "op_spaced_ratio = 1 (human mean 0.624, AI mean 0.86) is consistent with AI authorship.",
+        "text": "The feature op_spaced_ratio points toward AI.",
         "cites": [
           "F1"
         ]
       },
       {
-        "text": "avg_args_per_function = 5 (human mean 0.288, AI mean 0.527) is consistent with AI authorship.",
+        "text": "The ngram return points toward AI.",
         "cites": [
-          "F2"
+          "N1"
         ]
       },
       {
-        "text": "comma_space_ratio = 1 (human mean 0.613, AI mean 0.875) is consistent with AI authorship.",
+        "text": "The ngram <INDENT> return ID points toward human.",
         "cites": [
-          "F3"
+          "N2"
         ]
       }
     ],
     "comparison": {
-      "text": "The nearest human example (similarity 0.6234) and the nearest AI example (similarity 0.6125) are shown for comparison.",
+      "text": "Submitted code S uses a function definition with return statements, whereas retrieved human examples H1, H2, and H3 and AI examples A1, A2, and A3 use direct script logic.",
       "cites": [
+        "S",
         "H1",
-        "A1"
+        "H2",
+        "H3",
+        "A1",
+        "A2",
+        "A3"
       ]
     },
     "caveats": [
@@ -270,22 +274,20 @@
         "cites": [
           "C1"
         ]
-      },
-      {
-        "text": "Consistent operator or comma spacing does not prove AI authorship; many human authors also space consistently.",
-        "cites": [
-          "C2"
-        ]
       }
     ]
   },
-  "source": "fallback",
+  "source": "llm",
   "attempts": [
     {
       "attempt": 1,
       "failures": [
-        "LLM call failed: RuntimeError: GEMINI_API_KEY not found. Put it in .env (GEMINI_API_KEY=...) in the repo root."
+        "(b) IDs written in a sentence but missing from that sentence's cites: ['A2', 'A3', 'H2', 'H3']"
       ]
+    },
+    {
+      "attempt": 2,
+      "failures": []
     }
   ]
 }

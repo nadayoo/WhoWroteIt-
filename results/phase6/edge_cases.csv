@@ -1,0 +1,17 @@
+Case,Expected,Status,Reason,Message shown to user,Crash,Pass,Time (s)
+01 empty,rejected,rejected,empty,The input is empty.,no,yes,0.0
+02 ten characters,ok,ok,,"only 1 human example(s) for p04029; filled from other problems; The file is very short, so there is very little evidence. Treat the result with extra caution.",no,yes,14.08
+"03 30,000 characters",rejected,rejected,too_long,"The file has 30,000 characters; the limit is 20,000.",no,yes,0.0
+04 JavaScript,rejected,rejected,not_python,"This looks like JavaScript, not Python.",no,yes,0.0
+05 plain English,rejected,rejected,not_code,"This looks like plain text, not code.",no,yes,0.0
+06 unparsable Python,ok,ok,,"The code does not parse as Python 3. It is still analyzed, but syntax-tree features are missing, so the result is less reliable.",no,yes,0.03
+07 Windows line endings,ok,ok,,Windows or old Mac line endings were converted to standard line endings.,no,yes,0.03
+08 tabs for indentation,ok,ok,,,no,yes,0.03
+09 non-ASCII text,ok,ok,,,no,yes,0.04
+10 only comments,rejected,rejected,no_code,"The input contains only comments or text, with no Python statements.",no,yes,0.0
+11 file from the corpus,ok,ok,,"fallback template used; The written explanation uses the fallback template because the language model could not be reached. The verdict, confidence and evidence",no,yes,0.04
+12 one very long line,ok,ok,,"The file has a very long line (11,410 characters). Results on unusual formatting are less reliable.",no,yes,0.14
+13 invalid UTF-8 bytes,rejected,rejected,not_utf8,The file is not readable text (it is not valid UTF-8).,no,yes,0.0
+14 None,rejected,rejected,empty,No code was submitted.,no,yes,0.0
+15 binary with null bytes,rejected,rejected,binary,"This looks like a binary file, not source code.",no,yes,0.0
+16 C++,rejected,rejected,not_python,"This looks like C/C++, not Python.",no,yes,0.0
