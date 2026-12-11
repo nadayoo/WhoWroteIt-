@@ -26,3 +26,6 @@ data/external
 data/features_aig/emb_*.npy
 
 .env
+logs/pipeline_log.jsonl
+logs/shared/
+results/phase45/cache_backup_*

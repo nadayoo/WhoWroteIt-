@@ -11,3 +11,4 @@ faiss-cpu           # optional: FAISS index (falls back to numpy)
 sentence-transformers  # needed for --backend st (real embeddings)
 beautifulsoup4
 lxml
+pytest

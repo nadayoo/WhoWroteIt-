@@ -21,7 +21,7 @@ Rules (plan section 3):
 """
 from __future__ import annotations
 
-import json, sys
+import json, os, sys
 from pathlib import Path
 
 import numpy as np
@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wwi_normalize import code_hash, normalize_code          # noqa: E402
 
-DEFAULT_DIR = ROOT / "data" / "rag_aig" / "v2"
+DEFAULT_DIR = Path(os.environ.get("WWI_RAG_DIR", ROOT / "data" / "rag_aig" / "v2"))   # Phase 6: app sets data/rag_final
 
 
 class RagStore:

@@ -100,12 +100,14 @@ def call_llm(prompt: str, json_mode: bool = True) -> str:
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise RuntimeError("GEMINI_API_KEY not found. Put it in .env (GEMINI_API_KEY=...) in the repo root.")
-    client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=180_000))  # 180 s per request
+    timeout_s = int(os.environ.get("GEMINI_TIMEOUT", "180"))      # Phase 6: shorter in the deployed app
+    tries = int(os.environ.get("GEMINI_TRIES", "5"))
+    client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=timeout_s * 1000))
     last = None
-    for attempt in range(5):
+    for attempt in range(tries):
         try:
             _pace()
-            print(f"      calling {get_model()} (try {attempt + 1}/5) ...", flush=True)
+            print(f"      calling {get_model()} (try {attempt + 1}/{tries}) ...", flush=True)
             cfg = {"temperature": 0, **({"response_mime_type": "application/json"} if json_mode else {})}
             r = client.models.generate_content(model=get_model(), contents=prompt,
                                                config=types.GenerateContentConfig(**cfg))
@@ -130,9 +132,11 @@ def cached_call(prompt: str, json_mode: bool = True) -> str:
     print(f"      {'cache hit' if hit else 'answer received'} ({time.time() - t0:.1f}s)", flush=True)
     if not hit:
         f.write_text(json.dumps({"response": text}), encoding="utf-8")
+    entry = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "model": get_model(), "key": key[:12], "cached": hit}
+    if os.environ.get("WWI_DEPLOY") != "1":              # Phase 6 privacy: no prompt (it holds the user's code) when deployed
+        entry.update(prompt=prompt, response=text)
     with open(LOG, "a", encoding="utf-8") as fh:
-        fh.write(json.dumps({"t": time.strftime("%Y-%m-%d %H:%M:%S"), "model": get_model(), "key": key[:12],
-                             "cached": hit, "prompt": prompt, "response": text}) + "\n")
+        fh.write(json.dumps(entry) + "\n")
     return text
 
 
@@ -274,7 +278,12 @@ def explain_from_evidence(ev: dict, use_llm: bool = True, code: str | None = Non
     if use_llm:
         p = prompt
         for attempt in (1, 2):
-            text = cached_call(p)
+            try:
+                text = cached_call(p)
+            except Exception as e:                       # Phase 6: no key / no network / API limit -> fallback, never a crash
+                attempts.append({"attempt": attempt, "failures": [f"LLM call failed: {type(e).__name__}: {str(e)[:120]}"]})
+                warnings.append(f"LLM not reachable ({type(e).__name__})")
+                break
             parsed, fails = run_checks(text, clean)
             attempts.append({"attempt": attempt, "failures": fails})
             if not fails:
