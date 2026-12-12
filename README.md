@@ -5,7 +5,7 @@
 Data Mining CSE-476 · Computer and Communications Department, Faculty of Engineering, Alexandria University
 Nada Wael (8837) · Nour Helal (8822) · Yassin Ashraf (8870)
 
-🔗 **Live app:** `[ADD THE DEPLOYED LINK]`
+🔗 **Live app:** https://whowroteit.streamlit.app/
 
 ---
 
