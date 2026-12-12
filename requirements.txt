@@ -1,16 +1,18 @@
-# Python 3.12 (choose it under "Advanced settings" when deploying).
-# scikit-learn is pinned to the version the saved models were trained with.
-# Replace the other lines with the exact versions from your working local environment (pip freeze).
-streamlit==1.68.0
-numpy==2.5.5
-pandas==3.1.2
-pyarrow==26.0.1
-scipy==1.18.1
-joblib==1.6.0
+# Used by Streamlit Community Cloud (the file next to app.py). Choose Python 3.12 under "Advanced settings".
+# CPU-only torch: the default Linux build pulls in >2 GB of GPU libraries and breaks the free tier.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.4
+# scikit-learn is pinned to the version the saved models were trained with (1.7.1);
+# the caps keep numpy/pandas/scipy at versions that version was built and tested with.
 scikit-learn==1.7.1
-xgboost==3.4.1
-faiss-cpu==1.16.1
-sentence-transformers==6.3.0
-torch==2.15.0
-python-dotenv==1.2.4
-google-genai==3.9.0
+numpy>=2.0,<2.4
+pandas>=2.2,<3
+scipy>=1.13,<1.17
+pyarrow>=17
+joblib>=1.4
+xgboost>=2.1,<4
+faiss-cpu>=1.8
+sentence-transformers>=3.0
+streamlit>=1.40,<2
+python-dotenv>=1.0
+google-genai>=1.20
