@@ -97,10 +97,10 @@ offline, set `WWI_OFFLINE=1`. The 8 example files then show their stored results
 `[YASSIN: fill in this section]`
 
 - **Host:** `[Streamlit Community Cloud / Hugging Face Spaces]`, plan `[free]`. Limits checked: `[memory, disk, sleep time]`
-- **Setup files:** `deploy/` (`[pinned requirements, startup script, config]`)
+- **Setup files:** requirements.txt in the repo root (Python 3.12, scikit-learn pinned to 1.7.1, the version the saved models were trained with), .streamlit/config.toml, and deploy/ (secrets.example.toml, keyscan.py)
 - **Secrets:** `GEMINI_API_KEY` and `WWI_DEPLOY=1` are set in the host's secret settings, not in the repo.
   The full git history was scanned for keys before the release tag.
-- **Large files:** all model and index files are under 100 MB and are in git. `[If any file is on the shared drive, name it and the script that fetches it.]`
+- **Large files:** every tracked file is under 100 MB (the largest is about 20 MB), so models and indexes are all in git and no download script is needed. The raw download in data/external/ is git-ignored and not needed to run the app.
 - **Cold start:** `[x] s` · **one analysis:** `[x] s` (measured from another device and network)
 
 ## Privacy
@@ -164,6 +164,10 @@ pytest tests/test_pipeline.py -v          # Phase 6: edge cases (add -k validate
 python src/phase6_checks.py verify-freeze # Phase 6: check that the Phase 5 results are unchanged
 python src/phase6_checks.py audit         # final-corpus audit (also: samecheck, timing, llmoff)
 python src/make_demo_examples.py          # rebuild the example list for the interface
+python src/phase6_e2e.py run              # Phase 6: 120 samples through analyze(), compared with Phase 5
+python src/phase6_e2e.py demo             # Phase 6: the 8 demo files against their expected output
+python make_final_tables.py               # final tables for the report
+python deploy/keyscan.py                  # scan the git history for keys
 ```
 
 ## Limitations
