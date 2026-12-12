@@ -1,0 +1,8 @@
+Step,Median empty (s),P95 empty (s),Median warm (s),P95 warm (s)
+Validation and features,0.003,0.006,0.006,0.011
+Detector and confidence,0.001,0.001,0.001,0.002
+"Evidence items (SHAP, n-grams, caveats)",0.002,0.004,0.003,0.005
+Retrieval,0.035,0.042,0.035,0.044
+LLM explanation and checks,10.107,15.256,0.009,0.011
+  of which LLM call (Gemini or cache),10.104,15.252,0.003,0.003
+Total,10.15,15.29,0.052,0.069

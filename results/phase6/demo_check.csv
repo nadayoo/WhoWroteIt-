@@ -1,0 +1,9 @@
+file,case,expected,got,outcome,status,fallback,match,time_s
+aigcodeset_005301,"AI-written file, detected (Codestral)",ai/low,ai/low,correct_ai,ok,False,yes,2.4
+aigcodeset_004921,"AI-written file, detected (CodeLlama)",ai/low,ai/low,correct_ai,ok,True,yes,11.94
+aigcodeset_000010,"Human-written file, detected",human/high,human/high,correct_human,ok,False,yes,0.05
+aigcodeset_003053,"Human-written file, detected (medium confidence)",human/medium,human/medium,correct_human,ok,False,yes,0.05
+aigcodeset_003096,Human file flagged as AI (false alarm),ai/low,ai/low,false_alarm,ok,False,yes,11.5
+aigcodeset_005857,AI file missed (looks human to the detector),human/medium,human/medium,miss,ok,False,yes,12.96
+aigcodeset_003168,Inconclusive result,ai/inconclusive,ai/low,false_alarm,ok,False,NO,5.22
+aigcodeset_002017,File that does not parse as Python 3,human/high,human/low,correct_human,ok,False,NO,5.94

@@ -1,0 +1,2 @@
+id,verdict,confidence,p_ai,p5_verdict,p5_confidence,p5_p_ai
+aigcodeset_002017,human,low,0.272,human,high,0.041

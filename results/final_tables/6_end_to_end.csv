@@ -1,0 +1,9 @@
+Measure,Value
+Files analyzed successfully (of 120),119 of 120
+Explanations that used the fallback template,7 of 119 (5.9%)
+Verdicts that match Phase 5,119 of 119
+Confidence bands that match Phase 5,118 of 119
+Verdict and band both match Phase 5,118 of 119
+Largest difference in P(AI) vs Phase 5,0.2310
+Median time per analysis (s),6.01
+95th percentile time (s),12.11
